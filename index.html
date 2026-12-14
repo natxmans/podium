@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'Oracle du Castor — prédictions Castor & Algoréa</title>
+<style>
+:root{--fond:#10202b;--carte:#18303f;--carte2:#1f3d50;--bois:#c98b4a;--bois2:#e8b26f;--texte:#eef5f8;--doux:#9fb6c2;--vert:#4fd18b;--rouge:#ff7a7a;--or:#ffd35c}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(circle at 20% 0,#1c3a4d,var(--fond) 60%);color:var(--texte);min-height:100vh}
+header{text-align:center;padding:28px 16px 8px}
+h1{margin:0;font-size:clamp(1.7rem,5vw,2.8rem)}
+h1 span{color:var(--bois2)}
+.sous{color:var(--doux);margin:6px 0 0}
+main{max-width:1100px;margin:0 auto;padding:12px 16px 60px}
+.barre{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:18px 0}
+.onglets{display:flex;background:var(--carte);border-radius:999px;padding:4px}
+.onglets button{border:0;background:none;color:var(--doux);font:inherit;font-weight:600;padding:9px 18px;border-radius:999px;cursor:pointer}
+.onglets button.actif{background:var(--bois);color:#1b1206}
+.annee{display:flex;align-items:center;gap:6px;background:var(--carte);border-radius:999px;padding:4px 8px}
+.annee button{width:34px;height:34px;border-radius:50%;border:0;background:var(--carte2);color:var(--texte);font-size:1.1rem;cursor:pointer}
+.annee b{font-size:1.3rem;min-width:64px;text-align:center}
+select{background:var(--carte);color:var(--texte);border:0;border-radius:999px;padding:11px 16px;font:inherit}
+.btn{border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer;background:var(--bois);color:#1b1206}
+.btn.sec{background:var(--carte2);color:var(--texte)}
+.btn:hover{filter:brightness(1.1)}
+#niveaux{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:8px 0 6px}
+#niveaux button{background:var(--carte);border:3px solid transparent;border-radius:16px;color:var(--texte);font:inherit;padding:14px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+#niveaux button span{font-size:2rem}
+#niveaux button small{color:var(--doux)}
+#niveaux button.actif{border-color:var(--bois2);background:var(--carte2)}
+#niveaux button:hover{filter:brightness(1.15)}
+.etape{text-align:center;font-weight:700;color:var(--bois2);margin:18px 0 4px;font-size:1.1rem}
+.info{background:var(--carte);border-left:5px solid var(--bois);border-radius:12px;padding:14px 18px;margin:10px 0;line-height:1.5}
+.info small{color:var(--doux)}
+.stats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0;color:var(--doux)}
+.stats b{color:var(--or)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.carte{background:var(--carte);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent;position:relative}
+.carte.reussi{border-color:var(--vert)}
+.carte .num{position:absolute;top:10px;right:14px;color:var(--doux);font-size:.85rem}
+.carte .emo{font-size:2rem}
+.carte h3{margin:0;font-size:1.1rem}
+.carte .fam{color:var(--bois2);font-size:.85rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.carte p{margin:0;color:var(--doux);font-size:.92rem;line-height:1.4;flex:1}
+.conf{font-size:.85rem;font-weight:700}
+.conf.c3{color:var(--vert)}.conf.c2{color:var(--or)}.conf.c1{color:var(--doux)}
+.carte label{font-size:.85rem;color:var(--doux);display:flex;gap:6px;align-items:center;cursor:pointer}
+.voile{position:fixed;inset:0;background:#000a;display:none;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto;z-index:5}
+.voile.ouvert{display:flex}
+.boite{background:var(--carte);border-radius:18px;max-width:640px;width:100%;padding:22px;position:relative}
+.boite h2{margin:0 40px 4px 0}
+.fermer{position:absolute;top:12px;right:14px;background:var(--carte2);color:var(--texte);border:0;width:36px;height:36px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+.enonce{line-height:1.6;margin:12px 0}
+.rep{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.rep input{flex:1;min-width:140px;padding:11px 14px;border-radius:12px;border:2px solid var(--carte2);background:var(--fond);color:var(--texte);font:inherit;font-size:1.1rem}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:12px;line-height:1.5;display:none}
+.verdict.ok{display:block;background:#17432e;border:1px solid var(--vert)}
+.verdict.ko{display:block;background:#4a2020;border:1px solid var(--rouge)}
+pre{background:var(--fond);padding:14px;border-radius:12px;overflow:auto;font-size:1rem;line-height:1.5;font-family:Consolas,monospace}
+.dam{display:inline-grid;gap:4px;margin:10px 0}
+.dam button{width:52px;height:52px;border-radius:10px;border:2px solid var(--carte2);background:var(--fond);font-size:1.5rem;cursor:pointer;color:var(--texte)}
+[data-rep]{cursor:pointer}
+[data-rep].choisi{border-color:var(--or)!important;background:#4a3c10!important}
+[data-rep].bon{border-color:var(--vert)!important;background:#17432e!important}
+.choix{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.choix button{padding:10px 18px;border-radius:12px;border:2px solid var(--carte2);background:var(--fond);color:var(--texte);font:inherit;font-size:1.05rem}
+.prog{font-size:1.6rem;letter-spacing:4px;background:var(--fond);padding:10px 14px;border-radius:12px;display:inline-block}
+.blocs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.blocs span{background:var(--bois);color:#1b1206;font-weight:700;border-radius:8px;padding:10px 14px;font-size:1.15rem}
+.lampes{display:flex;gap:8px;margin:10px 0}
+.lampes div{text-align:center;font-size:1.9rem}
+.lampes small{display:block;font-size:.85rem;color:var(--doux)}
+table.obj{border-collapse:collapse;margin:10px 0}
+table.obj td,table.obj th{padding:6px 12px;border-bottom:1px solid var(--carte2);text-align:center}
+svg text{fill:var(--texte);font-family:inherit}
+.chrono{font-weight:700;color:var(--or)}
+footer{text-align:center;color:var(--doux);font-size:.85rem;padding:0 16px 30px}
+footer a{color:var(--bois2)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🦫🔮 L'Oracle du <span>Castor</span></h1>
+  <p class="sous">Chaque année, l'oracle devine les types d'épreuves du concours Castor et d'Algoréa… et te fait t'entraîner dessus.</p>
+</header>
+<main>
+  <div class="etape" id="etape">1. Choisis ton niveau : le concours change selon ton niveau</div>
+  <div id="niveaux">
+    <button data-n="1"><span>🌱</span><b>CM1 – CM2</b><small>Découverte</small></button>
+    <button data-n="2"><span>🌿</span><b>6e – 5e</b><small>Benjamin</small></button>
+    <button data-n="3"><span>🌳</span><b>4e – 3e</b><small>Cadet</small></button>
+    <button data-n="4"><span>🏔️</span><b>Lycée</b><small>Expert</small></button>
+  </div>
+  <div id="contenu" hidden>
+  <div class="barre">
+    <div class="onglets" id="onglets">
+      <button data-c="castor">🦫 Castor</button>
+      <button data-c="algorea">💻 Algoréa</button>
+    </div>
+    <div class="annee"><button id="moins" aria-label="Année précédente">◀</button><b id="an"></b><button id="plus" aria-label="Année suivante">▶</button></div>
+    <button class="btn" id="examen">⏱️ Examen blanc</button>
+  </div>
+  <div class="info" id="info"></div>
+  <div class="stats" id="stats"></div>
+  <div class="grille" id="cartes"></div>
+  </div>
+</main>
+<footer>
+  Site d'entraînement non officiel. Les vrais sujets sont secrets jusqu'au jour du concours : l'oracle prédit des <b>types</b> de défis (ils reviennent d'une année à l'autre), pas les questions exactes. Tous les exercices ici sont inventés.<br>
+  Sites officiels : <a href="https://castor-informatique.fr" target="_blank" rel="noopener">castor-informatique.fr</a> · <a href="https://algorea.org" target="_blank" rel="noopener">algorea.org</a>
+</footer>
+
+<div class="voile" id="voile">
+  <div class="boite">
+    <button class="fermer" id="fermer" aria-label="Fermer">✕</button>
+    <h2 id="exTitre"></h2>
+    <div class="sous" id="exSous"></div>
+    <div class="enonce" id="exEnonce"></div>
+    <div class="rep" id="exRep"></div>
+    <div class="verdict" id="exVerdict"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- hasard reproductible : la même année donne toujours la même prédiction ---------- */
+function hacher(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function hasard(graine){let a=graine>>>0;return function(){a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ent=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const choisir=(r,t)=>t[Math.floor(r()*t.length)];
+function melanger(r,t){t=t.slice();for(let i=t.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[t[i],t[j]]=[t[j],t[i]]}return t}
+
+/* ---------- générateurs d'exercices (tous originaux) ---------- */
+const GEN={};
+
+GEN.grille=function(r,niv,opt){
+  opt=opt||{};
+  const n=niv>=3?5:4, D={H:[0,-1,'⬆️'],B:[0,1,'⬇️'],G:[-1,0,'⬅️'],D:[1,0,'➡️']}, cles=Object.keys(D);
+  const boucle=opt.boucle!==undefined?opt.boucle:niv>=3;
+  let sx,sy,seq,k,x,y,ok;
+  for(let essai=0;essai<2000;essai++){
+    sx=ent(r,0,n-1);sy=ent(r,0,n-1);
+    if(boucle){k=ent(r,2,3);seq=[];const l=ent(r,2,niv>=4?4:3);for(let i=0;i<l;i++)seq.push(choisir(r,cles))}
+    else{k=1;seq=[];const l=3+2*Math.min(niv,3);for(let i=0;i<l;i++)seq.push(choisir(r,cles))}
+    x=sx;y=sy;ok=true;
+    for(let t=0;t<k&&ok;t++)for(const c of seq){x+=D[c][0];y+=D[c][1];if(x<0||y<0||x>=n||y>=n){ok=false;break}}
+    if(ok&&(x!==sx||y!==sy)&&new Set(seq).size>1)break;
+    ok=false;
+  }
+  if(!ok){sx=0;sy=0;seq=['D','B'];k=1;x=1;y=1}
+  let g='<div class="dam" style="grid-template-columns:repeat('+n+',52px)">';
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++)g+='<button data-rep="'+i+','+j+'">'+(i===sx&&j===sy?'🦫':'')+'</button>';
+  g+='</div>';
+  const fl=seq.map(c=>D[c][2]).join('');
+  return{type:'clic',rep:x+','+y,
+    q:'Le castor 🦫 suit ce programme, une case par flèche :<br><span class="prog">'+(k>1?'Répéter '+k+' fois : ':'')+fl+'</span><br>Clique sur la case où il s\'arrête.'+g,
+    expl:'Il s\'arrête colonne '+(x+1)+', ligne '+(y+1)+' (en comptant depuis le coin en haut à gauche).'+(k>1?' Astuce : regarde où mène UN tour de boucle, puis refais le même déplacement '+k+' fois.':'')};
+};
+
+GEN.graphe=function(r,niv){
+  const P={A:[40,100],B:[140,40],C:[140,160],D:[260,40],E:[260,160],F:[360,100]};
+  const A=['AB','AC','BC','BD','CE','DE','DF','EF','BE'], max=niv<=1?5:9, w={};
+  A.forEach(a=>w[a]=ent(r,1,max));
+  const dist={A:0},prec={},vus=new Set();
+  while(true){
+    let u=null;for(const s in dist)if(!vus.has(s)&&(u===null||dist[s]<dist[u]))u=s;
+    if(u===null)break;vus.add(u);
+    for(const a of A)if(a.includes(u)){const v=a.replace(u,''),d=dist[u]+w[a];if(dist[v]===undefined||d<dist[v]){dist[v]=d;prec[v]=u}}
+  }
+  let ch=['F'];while(ch[0]!=='A')ch.unshift(prec[ch[0]]);
+  let s='<svg viewBox="0 0 400 200" style="width:100%;max-width:440px;display:block;margin:10px 0">';
+  for(const a of A){const p=P[a[0]],q=P[a[1]];let mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if(a==='BE'){mx-=22;my-=22}
+    s+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+q[0]+'" y2="'+q[1]+'" stroke="#c98b4a" stroke-width="3"/><circle cx="'+mx+'" cy="'+my+'" r="11" fill="#10202b"/><text x="'+mx+'" y="'+(my+5)+'" text-anchor="middle" font-size="14" font-weight="700">'+w[a]+'</text>'}
+  for(const k in P)s+='<circle cx="'+P[k][0]+'" cy="'+P[k][1]+'" r="17" fill="#1f3d50" stroke="#e8b26f" stroke-width="2"/><text x="'+P[k][0]+'" y="'+(P[k][1]+5)+'" text-anchor="middle" font-size="15" font-weight="700">'+k+'</text>';
+  s+='</svg>';
+  return{type:'num',rep:String(dist.F),q:'Les nombres indiquent le temps (en minutes) pour nager d\'un étang à l\'autre.'+s+'Quel est le temps <b>minimum</b> pour aller de A à F ?',
+    expl:'Le chemin le plus rapide est '+ch.join(' → ')+' : '+dist.F+' minutes. Méthode : note sur chaque étang le meilleur temps trouvé depuis A, en avançant de proche en proche.'};
+};
+
+GEN.code=function(r,niv){
+  const mots=['CASTOR','BARRAGE','RIVIERE','ROBOT','ARBRE','CODE','SOURIS','CLAVIER','ECRAN','RESEAU','PIXEL','LOGIQUE','BOUCLE','FORET','HUTTE','MEMOIRE','BINAIRE','ECORCE'];
+  const k=ent(r,1,niv<=1?3:niv<=2?6:11);
+  const chiffre=m=>[...m].map(c=>String.fromCharCode((c.charCodeAt(0)-65+k)%26+65)).join('');
+  const m=choisir(r,mots);let ex=choisir(r,mots);while(ex===m)ex=choisir(r,mots);
+  const regle=niv>=3?'Avec le même code secret, le mot <b>'+ex+'</b> s\'écrit <b>'+chiffre(ex)+'</b>.':'Dans ce code secret, chaque lettre est remplacée par celle qui se trouve <b>'+k+'</b> place'+(k>1?'s':'')+' plus loin dans l\'alphabet (après Z on revient à A).';
+  return{type:'txt',rep:m,q:regle+'<br>Quel mot se cache derrière <span class="prog" style="letter-spacing:6px">'+chiffre(m)+'</span> ?',
+    expl:'Le mot est '+m+'. Chaque lettre a été décalée de '+k+' : pour décoder, on recule de '+k+' dans l\'alphabet.'};
+};
+
+GEN.tri=function(r,niv){
+  const n=3+niv;let t,inv;
+  do{t=melanger(r,Array.from({length:n},(_,i)=>i+1));inv=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(t[i]>t[j])inv++}while(inv<2);
+  return{type:'num',rep:String(inv),q:'Les rondins doivent être rangés du plus petit au plus grand. On a seulement le droit d\'<b>échanger deux rondins voisins</b>.<div class="blocs">'+t.map(v=>'<span>'+v+'</span>').join('')+'</div>Combien d\'échanges faut-il au minimum ?',
+    expl:'Il en faut '+inv+'. Astuce : compte les paires « mal rangées » (un grand placé avant un plus petit) ; chaque échange de voisins en corrige exactement une.'};
+};
+
+GEN.logique=function(r,niv){
+  const n=niv<=1?3:niv>=4?5:4, noms=melanger(r,['Brindille','Noisette','Pagaie','Écorce','Tornade','Galet']).slice(0,n);
+  const ordre=melanger(r,noms), pos={};ordre.forEach((x,i)=>pos[x]=i);
+  const perms=[];(function p(reste,acc){if(!reste.length)perms.push(acc);reste.forEach((x,i)=>p(reste.filter((_,j)=>j!==i),acc.concat(x)))})(noms,[]);
+  const ind=[];
+  for(const a of noms)for(const b of noms)if(a!==b){
+    if(pos[a]<pos[b]-1||(pos[a]<pos[b]&&niv<=1))ind.push({txt:a+' arrive avant '+b+'.',ok:p=>p.indexOf(a)<p.indexOf(b)});
+    if(pos[a]===pos[b]+1)ind.push({txt:a+' arrive juste après '+b+'.',ok:p=>p.indexOf(a)===p.indexOf(b)+1});
+    if(Math.abs(pos[a]-pos[b])>1&&a<b)ind.push({txt:a+' et '+b+' n\'arrivent pas l\'un à la suite de l\'autre.',ok:p=>Math.abs(p.indexOf(a)-p.indexOf(b))>1});
+  }
+  for(const a of noms){if(pos[a]!==0)ind.push({txt:a+' n\'est pas premier.',ok:p=>p[0]!==a});if(pos[a]!==n-1)ind.push({txt:a+' n\'est pas dernier.',ok:p=>p[n-1]!==a})}
+  for(const a of noms)for(const b of noms)if(pos[a]<pos[b])ind.push({txt:a+' arrive avant '+b+'.',ok:p=>p.indexOf(a)<p.indexOf(b)});
+  let reste=perms,pris=[];
+  for(const c of melanger(r,ind.slice(0,ind.length-n*(n-1)/2)).concat(ind.slice(-n*(n-1)/2))){
+    const apres=reste.filter(c.ok);if(apres.length<reste.length){pris.push(c);reste=apres}if(reste.length===1)break}
+  for(let i=pris.length-1;i>=0;i--){const sans=pris.filter((_,j)=>j!==i);if(perms.filter(p=>sans.every(c=>c.ok(p))).length===1)pris=sans}
+  const k=ent(r,0,n-1), rang=['premier','deuxième','troisième','quatrième','cinquième'][k];
+  return{type:'clic',rep:ordre[k],q:n+' castors font la course. Voici ce qu\'on sait :<ul>'+pris.map(c=>'<li>'+c.txt+'</li>').join('')+'</ul>Qui arrive <b>'+rang+'</b> ?<div class="choix">'+noms.slice().sort().map(x=>'<button data-rep="'+x+'">'+x+'</button>').join('')+'</div>',
+    expl:'L\'ordre d\'arrivée est : '+ordre.join(', ')+'. Astuce : dessine les '+n+' places et élimine ce qui est impossible, indice par indice.'};
+};
+
+GEN.binaire=function(r,niv){
+  const n=niv<=1?4:niv<=3?5:6, v=ent(r,3,(1<<n)-2), bits=v.toString(2).padStart(n,'0');
+  const lampes='<div class="lampes">'+[...bits].map((b,i)=>'<div>'+(b==='1'?'💡':'⚫')+'<small>'+(1<<(n-1-i))+'</small></div>').join('')+'</div>';
+  if(niv>=3&&r()<.5)return{type:'txt',rep:bits.replace(/^0+/,''),q:'Chaque lampe vaut le nombre écrit dessous : '+Array.from({length:n},(_,i)=>1<<(n-1-i)).join(', ')+'. Une lampe allumée s\'écrit 1, une lampe éteinte 0.<br>Écris avec des 0 et des 1 les lampes à allumer pour obtenir <b>'+v+'</b>.',
+    expl:'Réponse : '+bits+'. On prend les plus grandes lampes possibles sans dépasser '+v+'.',binaire:true};
+  return{type:'num',rep:String(v),q:'Chaque lampe allumée 💡 ajoute le nombre écrit dessous.'+lampes+'Quel nombre est affiché ?',
+    expl:'On additionne les lampes allumées : '+[...bits].map((b,i)=>b==='1'?1<<(n-1-i):0).filter(Boolean).join(' + ')+' = '+v+'. C\'est l\'écriture binaire '+bits+'.'};
+};
+
+GEN.suite=function(r,niv){
+  let t=[],e;const a=ent(r,1,9);
+  const genre=niv<=1?0:niv===2?ent(r,0,2):niv===3?ent(r,2,4):ent(r,3,5);
+  if(genre===0){const d=ent(r,2,7);for(let i=0;i<6;i++)t.push(a+i*d);e='On ajoute '+d+' à chaque fois.'}
+  else if(genre===1){const m=ent(r,2,3);let v=a;for(let i=0;i<6;i++){t.push(v);v*=m}e='On multiplie par '+m+' à chaque fois.'}
+  else if(genre===2){const p=ent(r,1,4),q=ent(r,5,9);let v=a;for(let i=0;i<7;i++){t.push(v);v+=i%2?q:p}e='On ajoute '+p+', puis '+q+', puis '+p+', puis '+q+'…'}
+  else if(genre===3){let v=a;for(let i=0;i<7;i++){t.push(v);v+=i+1}e='On ajoute 1, puis 2, puis 3, puis 4… (l\'écart grandit de 1 à chaque fois).'}
+  else if(genre===4){let x=a,y=ent(r,1,5);for(let i=0;i<7;i++){t.push(x);[x,y]=[y,x+y]}e='Chaque nombre est la somme des deux précédents.'}
+  else{const c=ent(r,1,6);for(let i=1;i<=7;i++)t.push(i*i+c);e='Ce sont les carrés (1, 4, 9, 16…) auxquels on ajoute '+c+'.'}
+  const rep=t.pop();
+  return{type:'num',rep:String(rep),q:'Quel nombre vient ensuite ?<div class="blocs">'+t.map(v=>'<span>'+v+'</span>').join('')+'<span>?</span></div>',expl:'Réponse : '+rep+'. '+e};
+};
+
+GEN.reecriture=function(r,niv){
+  const R=choisir(r,[{A:'AB',B:'A'},{A:'AB',B:'AB'},{A:'ABA',B:'B'},{A:'B',B:'AB'},{A:'AAB',B:'A'},{A:'BB',B:'A'}]);
+  const S={A:'🟫',B:'🟩'}, voir=s=>[...s].map(c=>S[c]).join('');
+  let s='A',k=1+niv,l=[1];
+  for(let i=0;i<k;i++){s=[...s].map(c=>R[c]).join('');l.push(s.length);if(s.length>300){k=i+1;break}}
+  let un=[...'A'].map(c=>R[c]).join('');
+  return{type:'num',rep:String(s.length),q:'La machine du castor transforme une rangée de blocs. À chaque tour, <b>tous</b> les blocs sont remplacés en même temps :<br>'+S.A+' devient '+voir(R.A)+'<br>'+S.B+' devient '+voir(R.B)+'<br>Au départ il y a un seul bloc : '+S.A+'. Après 1 tour : '+voir(un)+'.<br>Combien y a-t-il de blocs après <b>'+k+' tours</b> ?',
+    expl:'Nombre de blocs tour après tour : '+l.join(' → ')+'. Astuce : pas besoin de tout dessiner, compte seulement combien il y a de 🟫 et de 🟩 à chaque tour.'};
+};
+
+GEN.pile=function(r,niv){
+  const file=niv>=2&&r()<.5, L=melanger(r,[...'ABCDEFGH']).slice(0,3+niv), ops=[];let st=[],i=0;
+  while(i<L.length){if(st.length>1&&r()<.4){ops.push('retirer');file?st.shift():st.pop()}else{ops.push('poser '+L[i]);st.push(L[i++])}}
+  if(st.length>2&&r()<.6){ops.push('retirer');file?st.shift():st.pop()}
+  const rep=file?st[0]:st[st.length-1];
+  return{type:'clic',rep,q:(file?'Les rondins glissent dans un <b>tuyau</b> : on pose un rondin à l\'entrée, et « retirer » enlève celui qui est entré <b>en premier</b> (il sort de l\'autre côté).':'Le castor empile des rondins. « Retirer » enlève toujours le rondin <b>du dessus</b> de la pile.')+'<ol>'+ops.map(o=>'<li>'+o.charAt(0).toUpperCase()+o.slice(1)+'</li>').join('')+'</ol>À la fin, quel rondin '+(file?'sortira en premier':'est tout en haut')+' ?<div class="choix">'+L.slice().sort().map(x=>'<button data-rep="'+x+'">'+x+'</button>').join('')+'</div>',
+    expl:'Réponse : '+rep+'. À la fin il reste '+(file?'dans le tuyau (du premier entré au dernier)':'dans la pile (de bas en haut)')+' : '+st.join(', ')+'. En informatique, on appelle ça une '+(file?'file (premier entré, premier sorti)':'pile (dernier entré, premier sorti)')+'.'};
+};
+
+GEN.sac=function(r,niv){
+  const E=melanger(r,['🍎','🥕','🌰','🍄','🍓','🌽','🍐']), n=niv<=2?4:5, o=[];
+  for(let i=0;i<n;i++)o.push({e:E[i],p:ent(r,1,6),v:ent(r,2,12)});
+  const cap=Math.max(3,Math.floor(o.reduce((s,x)=>s+x.p,0)*.5));let best=0,bm=0;
+  for(let m=0;m<1<<n;m++){let p=0,v=0;for(let i=0;i<n;i++)if(m>>i&1){p+=o[i].p;v+=o[i].v}if(p<=cap&&v>best){best=v;bm=m}}
+  return{type:'num',rep:String(best),q:'Le sac du castor supporte au maximum <b>'+cap+' kg</b>. Chaque aliment ne peut être pris qu\'une fois.<table class="obj"><tr><th></th>'+o.map(x=>'<th style="font-size:1.6rem">'+x.e+'</th>').join('')+'</tr><tr><td>Poids (kg)</td>'+o.map(x=>'<td>'+x.p+'</td>').join('')+'</tr><tr><td>Points</td>'+o.map(x=>'<td>'+x.v+'</td>').join('')+'</tr></table>Quel est le <b>maximum de points</b> qu\'il peut emporter ?',
+    expl:'Le meilleur choix est '+o.filter((_,i)=>bm>>i&1).map(x=>x.e).join(' + ')+' : '+best+' points. Attention, prendre d\'abord l\'aliment qui rapporte le plus ne donne pas toujours le meilleur total : il faut comparer plusieurs combinaisons.'};
+};
+
+GEN.programme=function(r,niv,opt){
+  const c=(opt&&opt.concept)||choisir(r,niv<=1?['boucle','variable']:niv===2?['boucle','variable','condition']:['imbriquee','condition','tantque','liste','fonction']);
+  let code,rep,e;
+  if(c==='boucle'){const a=ent(r,1,9),b=ent(r,2,6),n=ent(r,3,3+niv);rep=a+b*n;
+    code='x = '+a+'\nrépéter '+n+' fois :\n    x = x + '+b+'\nafficher(x)';e='x part de '+a+' et on lui ajoute '+b+', '+n+' fois : '+a+' + '+n+' × '+b+' = '+rep+'.'}
+  else if(c==='variable'){const a=ent(r,2,9),b=ent(r,2,9),k=ent(r,2,4);rep=(a+b)*k-a;
+    code='a = '+a+'\nb = '+b+'\nb = a + b\nb = b * '+k+'\na = b - a\nafficher(a)';e='b vaut '+(a+b)+', puis '+(a+b)*k+' ; a vaut alors '+(a+b)*k+' − '+a+' = '+rep+'.'}
+  else if(c==='imbriquee'){const n=ent(r,2,3+niv>5?5:3+niv-1),m=ent(r,2,5),k=ent(r,1,3),d=ent(r,0,5);rep=d+n*m*k;
+    code='c = '+d+'\nrépéter '+n+' fois :\n    répéter '+m+' fois :\n        c = c + '+k+'\nafficher(c)';e='La ligne « c = c + '+k+' » est exécutée '+n+' × '+m+' = '+n*m+' fois, donc c = '+d+' + '+n*m+' × '+k+' = '+rep+'.'}
+  else if(c==='condition'){let x=ent(r,5,30);const b=choisir(r,[3,5,7]),n=ent(r,3,5),x0=x,tr=[x];for(let i=0;i<n;i++){x=x%2===0?x/2:x+b;tr.push(x)}rep=x;
+    code='x = '+x0+'\nrépéter '+n+' fois :\n    si x est pair :\n        x = x / 2\n    sinon :\n        x = x + '+b+'\nafficher(x)';e='x prend les valeurs '+tr.join(' → ')+'.'}
+  else if(c==='tantque'){const a=ent(r,1,5),m=ent(r,2,3),L=ent(r,30,150);let x=a,n=0,tr=[x];while(x<L){x*=m;n++;tr.push(x)}rep=n;
+    code='x = '+a+'\nn = 0\ntant que x < '+L+' :\n    x = x * '+m+'\n    n = n + 1\nafficher(n)';e='x prend les valeurs '+tr.join(' → ')+' : la boucle a tourné '+n+' fois avant que x atteigne '+L+'.'}
+  else if(c==='liste'){const t=Array.from({length:5+(niv>3)},()=>ent(r,1,12)),k=ent(r,4,8);rep=t.filter(v=>v>k).reduce((s,v)=>s+v,0);
+    code='t = ['+t.join(', ')+']\ns = 0\npour chaque v dans t :\n    si v > '+k+' :\n        s = s + v\nafficher(s)';e='On additionne seulement les valeurs plus grandes que '+k+' : '+(t.filter(v=>v>k).join(' + ')||'aucune')+' = '+rep+'.'}
+  else{const p=ent(r,2,4),q=ent(r,1,6),u=ent(r,1,5);rep=(u*p+q)*p+q;
+    code='fonction f(a) :\n    renvoyer a * '+p+' + '+q+'\n\nafficher( f( f('+u+') ) )';e='f('+u+') = '+(u*p+q)+', puis f('+(u*p+q)+') = '+rep+'.'}
+  return{type:'num',rep:String(rep),q:'Qu\'affiche ce programme ?<pre>'+code+'</pre>',expl:'Il affiche '+rep+'. '+e};
+};
+
+/* ---------- catalogue des types de défis ---------- */
+const CASTOR=[
+ {id:'grille',emo:'🤖',fam:'Programmer un robot',p:[3,3,3,2],titres:['Le castor livreur','Le robot bûcheron','La tondeuse du barrage'],txt:'Suivre ou écrire une suite d\'ordres sur une grille. Présent à chaque édition.'},
+ {id:'logique',emo:'🧩',fam:'Logique et déduction',p:[3,3,3,3],titres:['La course des castors','Le podium du barrage','Les indices de la rivière'],txt:'Des indices, une seule solution possible : il faut éliminer.'},
+ {id:'graphe',emo:'🗺️',fam:'Graphes et chemins',p:[1,2,3,3],titres:['Le chemin le plus court','D\'étang en étang','Le réseau de canaux'],txt:'Trouver le meilleur trajet dans un réseau de points reliés.'},
+ {id:'code',emo:'🔐',fam:'Codes secrets',p:[2,2,2,2],titres:['Le message caché','L\'alphabet décalé','Le code des bûcherons'],txt:'Coder et décoder un message avec une règle.'},
+ {id:'tri',emo:'📊',fam:'Trier et ranger',p:[2,2,2,2],titres:['Les rondins en désordre','Rangement express','Le tri du barrage'],txt:'Ranger avec le moins de mouvements possible.'},
+ {id:'binaire',emo:'💡',fam:'Représenter l\'information',p:[0,2,2,3],titres:['Les lampes du barrage','Compter avec deux doigts','Le tableau lumineux'],txt:'Écrire des nombres ou des images avec seulement des 0 et des 1.'},
+ {id:'reecriture',emo:'⚙️',fam:'Règles de transformation',p:[0,1,2,3],titres:['La machine à blocs','Les blocs qui poussent','L\'usine du castor'],txt:'Appliquer des règles de remplacement, tour après tour.'},
+ {id:'suite',emo:'🔢',fam:'Motifs et régularités',p:[3,2,2,1],titres:['Le collier de perles','La suite mystère','Et après ?'],txt:'Repérer le motif et prévoir la suite.'},
+ {id:'sac',emo:'🎒',fam:'Optimisation',p:[0,1,2,3],titres:['Le sac bien rempli','Les provisions d\'hiver','Le meilleur butin'],txt:'Choisir la meilleure combinaison sous une contrainte.'},
+ {id:'programme',emo:'📜',fam:'Lire un programme',p:[0,1,2,3],titres:['Que fait la machine ?','Le programme mystère','Pas à pas'],txt:'Exécuter un petit programme dans sa tête.'},
+ {id:'pile',emo:'🪵',fam:'Piles et files',p:[1,1,1,2],titres:['La pile de rondins','Le tuyau à rondins','Premier arrivé…'],txt:'Dans quel ordre les objets ressortent-ils ?'}
+];
+const ALGOREA=[
+ {id:'grille',opt:{boucle:false},emo:'➡️',fam:'Séquences d\'instructions',tour:'Tour 1',min:1,poids:3,titre:'Les ordres dans le bon ordre',txt:'Enchaîner les instructions pour amener le robot au bon endroit.'},
+ {id:'grille',opt:{boucle:true},emo:'🔁',fam:'Boucles « répéter »',tour:'Tour 1',min:1,poids:3,titre:'Répéter au lieu de recopier',txt:'Repérer ce qui se répète pour écrire un programme court.'},
+ {id:'programme',opt:{concept:'boucle'},emo:'➕',fam:'Boucle et compteur',tour:'Tour 1',min:1,poids:3,titre:'Le compteur qui grimpe',txt:'Une variable qui change à chaque tour de boucle.'},
+ {id:'programme',opt:{concept:'variable'},emo:'📦',fam:'Variables',tour:'Tour 2',min:1,poids:3,titre:'Les boîtes à valeurs',txt:'Suivre la valeur des variables ligne par ligne.'},
+ {id:'programme',opt:{concept:'condition'},emo:'🔀',fam:'Conditions si / sinon',tour:'Tour 2',min:2,poids:3,titre:'Pair ou impair ?',txt:'Le programme choisit son chemin selon un test.'},
+ {id:'programme',opt:{concept:'imbriquee'},emo:'🌀',fam:'Boucles imbriquées',tour:'Tour 2',min:2,poids:2,titre:'Une boucle dans une boucle',txt:'Lignes et colonnes : multiplier les répétitions.'},
+ {id:'programme',opt:{concept:'tantque'},emo:'⏳',fam:'Boucle « tant que »',tour:'Tour 3',min:3,poids:2,titre:'Jusqu\'à ce que…',txt:'Répéter sans savoir à l\'avance combien de fois.'},
+ {id:'programme',opt:{concept:'liste'},emo:'📋',fam:'Listes et tableaux',tour:'Tour 3',min:3,poids:2,titre:'Parcourir la liste',txt:'Compter, additionner, chercher dans une liste.'},
+ {id:'programme',opt:{concept:'fonction'},emo:'🧰',fam:'Fonctions',tour:'Tour 3',min:3,poids:1,titre:'La boîte à outils',txt:'Découper le problème en fonctions réutilisables.'}
+];
+const CONF={3:'🔥🔥🔥 Presque sûr',2:'🔥🔥 Probable',1:'🔥 Possible'};
+
+function predire(concours,annee,niv){
+  if(concours==='algorea')return ALGOREA.filter(d=>d.min<=niv).map(d=>Object.assign({},d,{conf:Math.min(3,d.poids+(niv>=4?1:0))}));
+  const r=hasard(hacher('castor'+annee+'niv'+niv)), n={}, liste=[], cat=CASTOR.map(d=>Object.assign({},d,{poids:d.p[niv-1]})).filter(d=>d.poids>0);
+  const prendre=d=>{n[d.id]=(n[d.id]||0)+1;liste.push(Object.assign({},d,{titre:d.titres[(ent(r,0,2)+n[d.id])%3],conf:Math.max(1,d.poids-(n[d.id]-1))}))};
+  cat.filter(d=>d.poids===3).forEach(prendre);
+  let garde=0;
+  while(liste.length<12&&garde++<500){
+    const max=cat.some(d=>!n[d.id])?1:2, dispo=cat.filter(d=>(n[d.id]||0)<max);if(!dispo.length)break;
+    let t=r()*dispo.reduce((s,d)=>s+d.poids,0);
+    for(const d of dispo){t-=d.poids;if(t<=0){prendre(d);break}}
+  }
+  return liste.sort((a,b)=>b.conf-a.conf);
+}
+
+/* ---------- état et affichage ---------- */
+const $=id=>document.getElementById(id);
+const auj=new Date();
+let etat={concours:'castor',annee:auj.getFullYear()+(auj.getMonth()===11&&auj.getDate()>20?1:0),niveau:0};
+let memo={};try{memo=JSON.parse(localStorage.getItem('oracleCastor')||'{}')}catch(e){}
+etat.niveau=memo.niveau||0;
+const sauver=()=>{try{localStorage.setItem('oracleCastor',JSON.stringify(memo))}catch(e){}};
+const cle=i=>etat.concours+etat.annee+'n'+etat.niveau+'-'+i;
+let liste=[];
+
+const NIV=['','CM1 – CM2','6e – 5e','4e – 3e','Lycée'];
+const NIVCASTOR=['','Défis très visuels : robots, motifs, logique. Pas encore de binaire ni de programmes à lire.','On ajoute le binaire, les chemins et les premiers petits programmes.','Tous les types de défis peuvent tomber, avec des boucles et de l\'optimisation.','Version la plus dure : graphes, optimisation, programmes et transformations dominent.'];
+const NIVALGO=['','Programmation par blocs (Blockly ou Scratch) : séquences, boucles simples et premières variables.','Blocs ou Scratch : on ajoute les conditions et les boucles imbriquées.','Scratch ou Python : toutes les notions jusqu\'aux listes et aux fonctions.','Python : toutes les notions, en plus difficile, et l\'oracle est plus sûr de les voir tomber.'];
+function infos(){
+  const a=etat.annee, n=etat.niveau;
+  if(etat.concours==='castor'){
+    const dates=a===2026?'du 8 novembre au 19 décembre 2026':a===2025?'jusqu\'au 20 décembre 2025':a===2024?'du 10 novembre au 21 décembre 2024':'de début novembre à mi-décembre '+a+' (dates habituelles, à confirmer)';
+    return '<b>Concours Castor '+a+' — niveau '+NIV[n]+'</b> — '+dates+'. 45 minutes, 12 défis interactifs, sans connaissance requise.<br>'+NIVCASTOR[n]+'<br><small>Voici les types de défis que l\'oracle voit pour ce niveau en '+a+'. Change de niveau ou d\'année : le concours change.</small>';
+  }
+  return '<b>Algoréa '+a+' — niveau '+NIV[n]+'</b> — 3 tours en ligne entre janvier et mai, puis demi-finale en juin et finale en juillet (calendrier habituel, à vérifier sur algorea.org).<br>'+NIVALGO[n]+'<br><small>Les notions arrivent dans le même ordre chaque année : l\'oracle te dit à quel tour t\'attendre à chacune.</small>';
+}
+
+function afficher(){
+  document.querySelectorAll('#onglets button').forEach(b=>b.classList.toggle('actif',b.dataset.c===etat.concours));
+  document.querySelectorAll('#niveaux button').forEach(b=>b.classList.toggle('actif',+b.dataset.n===etat.niveau));
+  $('contenu').hidden=!etat.niveau;
+  $('etape').textContent=etat.niveau?'Ton niveau (clique pour en changer)':'1. Choisis ton niveau : le concours change selon ton niveau';
+  if(!etat.niveau)return;
+  $('an').textContent=etat.annee;$('info').innerHTML=infos();
+  liste=predire(etat.concours,etat.annee,etat.niveau);
+  $('cartes').innerHTML=liste.map((d,i)=>{const m=memo[cle(i)]||{};
+    return '<div class="carte'+(m.ok?' reussi':'')+'"><span class="num">'+(d.tour||'Défi '+(i+1))+(m.ok?' ✔':'')+'</span><div class="emo">'+d.emo+'</div><div class="fam">'+d.fam+'</div><h3>'+d.titre+'</h3><p>'+d.txt+'</p><div class="conf c'+d.conf+'">'+CONF[d.conf]+'</div><button class="btn" data-ex="'+i+'">S\'entraîner</button><label><input type="checkbox" data-tombe="'+i+'"'+(m.tombe?' checked':'')+'> C\'est tombé au concours !</label></div>'}).join('');
+  const ok=liste.filter((_,i)=>(memo[cle(i)]||{}).ok).length, tb=liste.filter((_,i)=>(memo[cle(i)]||{}).tombe).length;
+  $('stats').innerHTML='<span>Entraînement : <b>'+ok+' / '+liste.length+'</b> réussis</span><span>·</span><span>Prédictions confirmées après le concours : <b>'+tb+' / '+liste.length+'</b></span>';
+}
+
+/* ---------- exercice ---------- */
+let ex=null, tentative=0, exam=null, minuteur=null;
+function ouvrir(i,graine){
+  const d=liste[i], r=hasard(hacher(graine||(cle(i)+'/'+etat.niveau+'/'+(tentative++)+'/'+Date.now())));
+  ex=Object.assign(GEN[d.id](r,etat.niveau,d.opt),{i,fini:false});
+  $('exTitre').textContent=d.emo+' '+d.titre;
+  $('exSous').innerHTML=exam?'Examen blanc — question '+(exam.n+1)+' / '+liste.length+' — <span class="chrono" id="chrono"></span>':d.fam;
+  $('exEnonce').innerHTML=ex.q;
+  $('exVerdict').className='verdict';$('exVerdict').innerHTML='';
+  $('exRep').innerHTML=(ex.type==='clic'?'':'<input id="saisie" autocomplete="off" placeholder="Ta réponse" '+(ex.type==='num'?'inputmode="numeric"':'')+'>')+'<button class="btn" id="valider">Valider</button>';
+  $('voile').classList.add('ouvert');
+  if(ex.type!=='clic')$('saisie').focus();
+  if(exam)tic();
+}
+function valider(){
+  if(!ex||ex.fini)return;
+  let v;
+  if(ex.type==='clic'){const c=$('exEnonce').querySelector('.choisi');if(!c)return;v=c.dataset.rep}
+  else{v=$('saisie').value.trim().toUpperCase().replace(/\s+/g,'');if(!v)return;if(ex.binaire)v=v.replace(/^0+/,'')}
+  const juste=ex.type==='num'?Number(v.replace(',','.'))===Number(ex.rep):v.toUpperCase()===ex.rep.toUpperCase();
+  ex.fini=true;
+  const b=$('exEnonce').querySelector('[data-rep="'+ex.rep+'"]');if(b)b.classList.add('bon');
+  $('exVerdict').className='verdict '+(juste?'ok':'ko');
+  $('exVerdict').innerHTML='<b>'+(juste?'✅ Bravo !':'❌ Pas tout à fait.')+'</b> '+ex.expl;
+  if(exam){exam.score+=juste?1:0;exam.n++;
+    $('exRep').innerHTML='<button class="btn" id="suivant">'+(exam.n<liste.length?'Question suivante ▶':'Voir mon résultat')+'</button>'}
+  else{if(juste){memo[cle(ex.i)]=Object.assign(memo[cle(ex.i)]||{},{ok:true});sauver();afficher()}
+    $('exRep').innerHTML='<button class="btn" id="autre">🎲 Un autre exemple</button><button class="btn sec" id="quitter">Retour aux prédictions</button>'}
+}
+function fermer(){$('voile').classList.remove('ouvert');ex=null;if(exam){clearInterval(minuteur);exam=null}}
+function tic(){if(!exam||!$('chrono'))return;const s=Math.max(0,Math.round((exam.fin-Date.now())/1000));$('chrono').textContent='⏱️ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0)bilan(true)}
+function bilan(temps){
+  clearInterval(minuteur);const e=exam;exam=null;ex=null;const t=liste.length,p=e.score/t;
+  $('exTitre').textContent='🏁 Résultat de l\'examen blanc';$('exSous').textContent=temps?'Temps écoulé !':'Terminé avant la fin du temps';
+  $('exEnonce').innerHTML='<p style="font-size:2rem;margin:10px 0"><b>'+e.score+' / '+t+'</b></p><p>'+(p>=.8?'🏆 Excellent ! L\'oracle te voit très bien classé.':p>=.5?'👍 Bien joué. Retravaille les types de défis ratés.':'💪 Continue l\'entraînement, défi par défi : ça vient vite.')+'</p>';
+  $('exRep').innerHTML='<button class="btn" id="quitter">Retour aux prédictions</button>';$('exVerdict').className='verdict';
+}
+function lancerExamen(){exam={n:0,score:0,fin:Date.now()+45*60000,graine:Date.now()};clearInterval(minuteur);minuteur=setInterval(tic,1000);ouvrir(0,'exam'+exam.graine+'/0/'+etat.niveau)}
+
+/* ---------- événements ---------- */
+$('onglets').onclick=e=>{const c=e.target.dataset.c;if(!c)return;etat.concours=c;
+  const fin=auj.getMonth()===11&&auj.getDate()>20;
+  etat.annee=auj.getFullYear()+(c==='algorea'?(auj.getMonth()>6?1:0):(fin?1:0));afficher()};
+$('moins').onclick=()=>{etat.annee--;afficher()};$('plus').onclick=()=>{etat.annee++;afficher()};
+$('niveaux').onclick=e=>{const b=e.target.closest('button');if(!b)return;etat.niveau=+b.dataset.n;memo.niveau=etat.niveau;sauver();afficher()};
+$('examen').onclick=lancerExamen;$('fermer').onclick=fermer;
+$('cartes').onclick=e=>{if(e.target.dataset.ex!==undefined)ouvrir(+e.target.dataset.ex)};
+$('cartes').onchange=e=>{const i=e.target.dataset.tombe;if(i===undefined)return;memo[cle(i)]=Object.assign(memo[cle(i)]||{},{tombe:e.target.checked});sauver();afficher()};
+$('voile').onclick=e=>{
+  const t=e.target.closest('[data-rep]');
+  if(t&&ex&&!ex.fini){$('exEnonce').querySelectorAll('.choisi').forEach(x=>x.classList.remove('choisi'));t.classList.add('choisi');return}
+  const id=e.target.id;
+  if(id==='valider')valider();
+  else if(id==='autre')ouvrir(ex.i);
+  else if(id==='quitter')fermer();
+  else if(id==='suivant'){if(exam.n<liste.length)ouvrir(exam.n,'exam'+exam.graine+'/'+exam.n+'/'+etat.niveau);else bilan(false)}
+};
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&ex&&!ex.fini&&$('voile').classList.contains('ouvert'))valider();if(e.key==='Escape')fermer()});
+afficher();
+</script>
+</body>
+</html>
