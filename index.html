@@ -7,7 +7,7 @@
 <meta name="description" content="Podium prédit chaque année les types d'épreuves des concours scolaires français (Castor, Algoréa, Kangourou, Course aux nombres, Big Challenge…) et t'entraîne avec des exercices infinis.">
 <meta name="theme-color" content="#0a0e1f">
 <meta property="og:title" content="Podium — l'oracle des concours scolaires">
-<meta property="og:description" content="Prédictions et entraînement pour 13 concours scolaires français, du CM1 au lycée.">
+<meta property="og:description" content="Prédictions et entraînement pour 17 concours scolaires français, du CM1 au lycée.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🏆%3C/text%3E%3C/svg%3E">
 <style>
 :root{--fond:#0a0e1f;--carte:#151d3b;--carte2:#1c2748;--verre:rgba(255,255,255,.055);--bord:rgba(255,255,255,.1);--texte:#f3f5ff;--doux:#9aa6cc;--or:#ffd166;--accent:#ffb547;--accent2:#ff6b8b;--vert:#3ddc97;--rouge:#ff6b6b;--mat:#ffb547;--rayon:20px}
@@ -192,7 +192,7 @@ footer a:hover{color:var(--accent);border-color:var(--accent)}
 </main>
 <footer>
   <b>Podium</b> est un site d'entraînement non officiel. Les vrais sujets sont secrets jusqu'au jour du concours : l'oracle prédit des <b>types</b> de défis (ils reviennent d'une année à l'autre), pas les questions exactes. Tous les exercices ici sont inventés.<br>
-  Sites officiels : <a href="https://castor-informatique.fr" target="_blank" rel="noopener">castor-informatique.fr</a> · <a href="https://algorea.org" target="_blank" rel="noopener">algorea.org</a> · <a href="https://www.mathkang.org" target="_blank" rel="noopener">mathkang.org</a> · <a href="https://www.concours-alkindi.fr" target="_blank" rel="noopener">concours-alkindi.fr</a> · <a href="https://www.ffjm.org" target="_blank" rel="noopener">ffjm.org</a> · <a href="https://www.mathador.fr" target="_blank" rel="noopener">mathador.fr</a> · <a href="https://www.thebigchallenge.com" target="_blank" rel="noopener">thebigchallenge.com</a> · <a href="https://prologin.org" target="_blank" rel="noopener">prologin.org</a>
+  Sites officiels : <a href="https://castor-informatique.fr" target="_blank" rel="noopener">castor-informatique.fr</a> · <a href="https://algorea.org" target="_blank" rel="noopener">algorea.org</a> · <a href="https://www.mathkang.org" target="_blank" rel="noopener">mathkang.org</a> · <a href="https://www.concours-alkindi.fr" target="_blank" rel="noopener">concours-alkindi.fr</a> · <a href="https://www.ffjm.org" target="_blank" rel="noopener">ffjm.org</a> · <a href="https://www.mathador.fr" target="_blank" rel="noopener">mathador.fr</a> · <a href="https://www.thebigchallenge.com" target="_blank" rel="noopener">thebigchallenge.com</a> · <a href="https://prologin.org" target="_blank" rel="noopener">prologin.org</a> · <a href="https://drolesdemaths.org" target="_blank" rel="noopener">drolesdemaths.org</a> · <a href="https://calculatice.ac-lille.fr" target="_blank" rel="noopener">calculatice.ac-lille.fr</a> · <a href="https://www.animath.fr" target="_blank" rel="noopener">animath.fr</a>
 </footer>
 
 <div class="voile" id="voile">
@@ -590,7 +590,27 @@ const BANQUES={anglais:[
  [3,'voc','Que signifie le préfixe « poly- » ?',['plusieurs','un seul','contre','avant'],'Comme dans polygone (plusieurs angles) ou polyglotte.'],
  [3,'voc','Quel mot est un antonyme de « éphémère » ?',['durable','bref','fragile','rapide'],'Éphémère : qui ne dure pas.'],
  [3,'voc','Quelle figure de style reconnais-tu dans « Il est fort comme un lion » ?',['une comparaison','une métaphore','une personnification','une hyperbole'],'Il y a un outil de comparaison : « comme ».'],
- [3,'voc','Que signifie l\'expression « être dans la lune » ?',['être distrait','être très heureux','être en colère','être en retard'],'Avoir la tête ailleurs.']
+ [3,'voc','Que signifie l\'expression « être dans la lune » ?',['être distrait','être très heureux','être en colère','être en retard'],'Avoir la tête ailleurs.'],
+ [2,'ortho','Complète : « Les enfants … dans la cour. »',['jouent','joue','jouens','jouents'],'Avec « ils », le verbe se termine par -ent.'],
+ [2,'ortho','Quel mot est bien écrit ?',['toujours','toujour','toujourd','toujoure'],'« Toujours » prend toujours un s !'],
+ [2,'ortho','Complète : « Elle … mangé … la cantine. »',['a … à','à … a','a … a','à … à'],'« a » est le verbe avoir (on peut dire « avait ») ; « à » est une préposition.'],
+ [2,'ortho','Quel est le pluriel de « un cheval » ?',['des chevaux','des chevals','des chevaus','des chevaulx'],'Les noms en -al font leur pluriel en -aux (sauf bal, carnaval, festival…).'],
+ [2,'ortho','Complète : « Mes sœurs sont … »',['parties','partis','partie','parti'],'Avec « être », le participe s\'accorde avec le sujet : féminin pluriel.'],
+ [2,'conj','Imparfait : « nous (manger) »',['mangions','mangeons','mangeions','mangerons'],'Terminaison -ions ; le e ne sert que devant a et o (nous mangeons, je mangeais).'],
+ [2,'conj','Futur : « tu (être) »',['seras','sera','étais','serais'],'Je serai, tu seras, il sera.'],
+ [2,'conj','Passé composé : « ils (venir) »',['sont venus','ont venu','sont venu','ont venus'],'Venir se conjugue avec être, et le participe s\'accorde avec le sujet.'],
+ [2,'conj','Présent : « vous (dire) »',['dites','disez','dîtes','diez'],'Vous dites, vous faites, vous êtes : trois exceptions à connaître.'],
+ [2,'conj','Présent : « je (prendre) »',['prends','prend','prens','prent'],'Je prends, tu prends, il prend.'],
+ [2,'gram','Dans « Le petit chat dort », quel est le sujet ?',['Le petit chat','dort','petit','chat dort'],'Qui est-ce qui dort ? Le petit chat.'],
+ [2,'gram','Quel mot est un adjectif ?',['joyeux','joie','joyeusement','se réjouir'],'« Joie » est un nom, « joyeusement » un adverbe, « se réjouir » un verbe.'],
+ [2,'gram','Dans « Léa lit un livre », le groupe « un livre » est…',['le COD','le sujet','le verbe','un complément de lieu'],'Léa lit quoi ? Un livre : c\'est le complément d\'objet direct.'],
+ [2,'gram','Quelle phrase est interrogative ?',['Viens-tu demain ?','Viens demain.','Tu viens demain.','Quelle belle journée !'],'Elle pose une question et se termine par un point d\'interrogation.'],
+ [2,'gram','Quel mot est un déterminant ?',['cette','belle','vite','chanter'],'Il se place devant un nom : cette maison.'],
+ [2,'voc','Quel est le contraire de « généreux » ?',['avare','gentil','riche','heureux'],'Être avare, c\'est ne rien vouloir donner.'],
+ [2,'voc','Quel mot est de la même famille que « dent » ?',['dentiste','danser','dedans','identique'],'Dent, dentiste, dentaire, dentifrice.'],
+ [2,'voc','Que veut dire « minuscule » ?',['très petit','très grand','très vieux','très rapide'],'Le contraire est « immense » ou « gigantesque ».'],
+ [2,'voc','Quel est un synonyme de « débuter » ?',['commencer','terminer','oublier','attendre'],'Débuter, commencer, démarrer.'],
+ [2,'voc','Que signifie « avoir un chat dans la gorge » ?',['être enroué','avoir faim','avoir peur','mentir'],'Avoir la voix qui déraille.']
 ]};
 GEN.banque=function(r,niv,opt){
   const B=BANQUES[opt.b].filter(x=>x[1]===opt.cat),lv=niv<=2?2:3;let L=B.filter(x=>x[0]===lv);if(!L.length)L=B;
@@ -755,7 +775,19 @@ Object.assign(CONCOURS,{
  hack:{nom:'Passe ton hack d\'abord',emo:'🛡️',min:4,nb:8,duree:60,cat:HACK,info:(a,n)=>'<b>Passe ton hack d\'abord '+a+'</b> — challenge de cybersécurité pour les lycéens, par équipes et entièrement en ligne'+(a===2027?', du 18 janvier à début février 2027':' (en janvier-février, dates à confirmer)')+'.<br>Des défis à résoudre pour trouver un mot secret : codes à casser, encodages, lecture de programmes.'},
  prologin:{nom:'Prologin',emo:'🧑‍💻',min:4,nb:9,duree:60,cat:PROLOGIN,info:(a,n)=>'<b>Prologin '+a+'</b> — concours national d\'informatique pour les jeunes (conditions d\'âge et dates à vérifier sur prologin.org) : une qualification en ligne, puis des épreuves régionales et une finale.<br>De l\'algorithmique pure : l\'oracle prédit les notions et t\'entraîne à lire des programmes.'}
 });
-const MATIERES=[['Informatique',['castor','algorea','prologin']],['Maths',['kangourou','can','mathador','ffjm','msf','olymp']],['Codes secrets',['alkindi','hack']],['Langues',['big','plumier']]];
+const DICTEE=[
+ Q('francais','ortho','✒️','Orthographe',[3,3,0,0],['Le bon accord','Sans faute','Le piège'],'Accords, pluriels et homophones (a/à, et/est…).'),
+ Q('francais','conj','⏳','Conjugaison',[3,3,0,0],['Le bon temps','La bonne terminaison','Verbes pièges'],'Présent, imparfait, futur et passé composé.'),
+ Q('francais','gram','🔎','Grammaire',[3,3,0,0],['Sujet, verbe, complément','Quelle nature ?','Analyse la phrase'],'Reconnaître le sujet, le verbe, les compléments et la nature des mots.'),
+ Q('francais','voc','📚','Vocabulaire',[3,3,0,0],['Le mot juste','Synonymes et contraires','Familles de mots'],'Synonymes, contraires, familles de mots et expressions.')
+];
+Object.assign(CONCOURS,{
+ calcultice:{nom:'Rallye calcul@TICE',emo:'🧠',min:1,max:2,nb:8,duree:15,cat:CAN,info:(a,n)=>'<b>Rallyes calcul@TICE '+a+' — niveau '+NIV[n]+'</b> — rallyes de calcul mental en ligne, par classe, proposés par l\'académie de Lille : '+(n===1?'un rallye pour les CM1 et un rallye CM2-6e':'le rallye CM2-6e, pour les élèves de 6e')+', au printemps (mars-avril puis mai-juin en 2025 ; dates '+a+' à vérifier sur calculatice.ac-lille.fr).<br>Des séries de calculs rapides où toute la classe marque des points ensemble.'},
+ droles:{nom:'Drôles de maths',emo:'🤹',min:2,max:3,nb:10,duree:45,qcm:true,cat:KANGOUROU,info:(a,n)=>'<b>Drôles de maths '+a+' — niveau '+NIV[n]+'</b> — QCM de maths pour les collégiens, avec un sujet '+(n===2?'6e-5e':'4e-3e')+' : 20 questions en 45 minutes pendant la Semaine des maths, en mars (le 16 mars pour l\'édition 2026 ; date '+a+' à vérifier sur drolesdemaths.org).<br>Comme au vrai concours, tu réponds en choisissant parmi plusieurs propositions.'},
+ animath:{nom:'Coupe Animath',emo:'🏆',min:3,nb:8,duree:180,cat:OLYMP,info:(a,n)=>'<b>Coupe Animath '+a+' — '+(n===3?'sujet collégiens':'sujet lycéens')+'</b> — deux éditions par an, à l\'automne et au printemps : un premier tour en ligne, puis une épreuve de '+(n===3?'3 heures avec 7 exercices':'4 heures avec 8 exercices')+' (dates à vérifier sur animath.fr).<br>Des maths de type olympique, où il faut chercher longtemps et tout démontrer : l\'oracle prédit les thèmes et t\'entraîne sur les idées de base.'},
+ dictee:{nom:'Dictée France-Québec',emo:'📝',min:1,max:2,nb:8,duree:30,cat:DICTEE,info:(a,n)=>'<b>Concours d\'orthographe France-Québec '+a+' — niveau '+NIV[n]+'</b> — concours d\'orthographe organisé par la fédération France-Québec, avec un niveau CM1-CM2-6e'+(n===2?' (en 6e-5e, il concerne donc surtout les 6e)':'')+' ; les inscriptions des classes se font jusqu\'en mars (8 mars pour l\'édition 2026, à vérifier pour '+a+').<br>Le vrai concours est une dictée : ici, l\'oracle t\'entraîne sur les pièges d\'orthographe, de conjugaison et de grammaire qui y reviennent.'}
+});
+const MATIERES=[['Informatique',['castor','algorea','prologin']],['Maths',['kangourou','can','calcultice','mathador','droles','ffjm','msf','olymp','animath']],['Codes secrets',['alkindi','hack']],['Langues',['big','dictee','plumier']]];
 const ANNUAIRE=[
  ['Concours général des collèges',[3],'concours national pour les élèves de 3e.'],
  ['Concours général des lycées',[4],'compositions par discipline pour les 1re et les Tle.'],
@@ -768,7 +800,6 @@ const ANNUAIRE=[
  ['Olympiades internationales d\'informatique',[3,4],'sélection française par France-IOI, pour les meilleurs en algorithmique.'],
  ['TFJM², tournoi des jeunes mathématiciennes et mathématiciens',[4],'problèmes de recherche à défendre à l\'oral, par équipes.'],
  ['Rallyes mathématiques régionaux',[1,2,3,4],'par classe entière ; il en existe un différent dans beaucoup d\'académies.'],
- ['Drôles de maths',[1,2,3],'autre concours de maths sous forme de QCM.'],
  ['Les Petits champions de la lecture',[1],'lecture à voix haute.'],
  ['Dis-moi dix mots',[1,2,3,4],'création littéraire ou artistique autour de dix mots imposés.'],
  ['Concours de la BD scolaire',[1,2,3,4],'réaliser une bande dessinée.']
