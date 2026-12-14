@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L'Oracle du Castor — prédictions Castor & Algoréa</title>
+<title>L'Oracle du Castor — prédictions Castor, Algoréa, Kangourou…</title>
 <style>
 :root{--fond:#10202b;--carte:#18303f;--carte2:#1f3d50;--bois:#c98b4a;--bois2:#e8b26f;--texte:#eef5f8;--doux:#9fb6c2;--vert:#4fd18b;--rouge:#ff7a7a;--or:#ffd35c}
 *{box-sizing:border-box}
@@ -14,7 +14,7 @@ h1 span{color:var(--bois2)}
 .sous{color:var(--doux);margin:6px 0 0}
 main{max-width:1100px;margin:0 auto;padding:12px 16px 60px}
 .barre{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:18px 0}
-.onglets{display:flex;background:var(--carte);border-radius:999px;padding:4px}
+.onglets{display:flex;flex-wrap:wrap;justify-content:center;background:var(--carte);border-radius:26px;padding:4px}
 .onglets button{border:0;background:none;color:var(--doux);font:inherit;font-weight:600;padding:9px 18px;border-radius:999px;cursor:pointer}
 .onglets button.actif{background:var(--bois);color:#1b1206}
 .annee{display:flex;align-items:center;gap:6px;background:var(--carte);border-radius:999px;padding:4px 8px}
@@ -82,7 +82,7 @@ footer a{color:var(--bois2)}
 <body>
 <header>
   <h1>🦫🔮 L'Oracle du <span>Castor</span></h1>
-  <p class="sous">Chaque année, l'oracle devine les types d'épreuves du concours Castor et d'Algoréa… et te fait t'entraîner dessus.</p>
+  <p class="sous">Chaque année, l'oracle devine les types d'épreuves du Castor, d'Algoréa, du Kangourou des maths, d'Al-Kindi et des Jeux mathématiques… et te fait t'entraîner dessus.</p>
 </header>
 <main>
   <div class="etape" id="etape">1. Choisis ton niveau : le concours change selon ton niveau</div>
@@ -108,7 +108,7 @@ footer a{color:var(--bois2)}
 </main>
 <footer>
   Site d'entraînement non officiel. Les vrais sujets sont secrets jusqu'au jour du concours : l'oracle prédit des <b>types</b> de défis (ils reviennent d'une année à l'autre), pas les questions exactes. Tous les exercices ici sont inventés.<br>
-  Sites officiels : <a href="https://castor-informatique.fr" target="_blank" rel="noopener">castor-informatique.fr</a> · <a href="https://algorea.org" target="_blank" rel="noopener">algorea.org</a>
+  Sites officiels : <a href="https://castor-informatique.fr" target="_blank" rel="noopener">castor-informatique.fr</a> · <a href="https://algorea.org" target="_blank" rel="noopener">algorea.org</a> · <a href="https://www.mathkang.org" target="_blank" rel="noopener">mathkang.org</a> · <a href="https://www.concours-alkindi.fr" target="_blank" rel="noopener">concours-alkindi.fr</a> · <a href="https://www.ffjm.org" target="_blank" rel="noopener">ffjm.org</a>
 </footer>
 
 <div class="voile" id="voile">
@@ -286,6 +286,110 @@ GEN.programme=function(r,niv,opt){
   return{type:'num',rep:String(rep),q:'Qu\'affiche ce programme ?<pre>'+code+'</pre>',expl:'Il affiche '+rep+'. '+e};
 };
 
+
+/* ---------- exercices de maths (Kangourou, Jeux mathématiques) ---------- */
+GEN.calcul=function(r,niv){
+  let q,rep,e;
+  if(niv<=1){const a=ent(r,2,9),b=ent(r,2,9),c=ent(r,2,9);rep=a+b*c;q=a+' + '+b+' × '+c;e='La multiplication passe avant l\'addition : '+b+' × '+c+' = '+b*c+', puis '+a+' + '+b*c+' = '+rep+'.'}
+  else if(niv===2){const a=ent(r,3,9),b=ent(r,3,9),c=ent(r,4,7),d=ent(r,2,4),f=ent(r,2,5);rep=(a+b)*c-d*f;q='('+a+' + '+b+') × '+c+' − '+d+' × '+f;e='D\'abord la parenthèse et les multiplications : '+(a+b)+' × '+c+' = '+(a+b)*c+' et '+d+' × '+f+' = '+d*f+', puis la soustraction.'}
+  else if(niv===3){const A=ent(r,2020,2030),n=ent(r,12,99);rep=n;q=A+' × '+n+' − '+(A-1)+' × '+n;e='Pas besoin de poser les multiplications : on factorise par '+n+'. ('+A+' − '+(A-1)+') × '+n+' = 1 × '+n+'.'}
+  else{const b=ent(r,11,60),d=ent(r,1,3),a=b+d;rep=a+b;q='('+a+'² − '+b+'²) ÷ '+d;e='On utilise a² − b² = (a − b)(a + b) = '+d+' × '+(a+b)+' ; divisé par '+d+', il reste '+(a+b)+'.'}
+  return{type:'num',rep:String(rep),q:'Combien vaut ce calcul ?<br><span class="prog" style="letter-spacing:1px;font-size:1.3rem">'+q+'</span>',expl:'Réponse : '+rep+'. '+e};
+};
+
+GEN.geo=function(r,niv){
+  if(niv>=4&&r()<.5){const d=2*ent(r,3,9),a=d*d/2;return{type:'num',rep:String(a),q:'Un carré a une diagonale de <b>'+d+' cm</b>. Quelle est son aire, en cm² ?',expl:'Réponse : '+a+' cm². Un carré est aussi un losange : aire = diagonale × diagonale ÷ 2 = '+d+' × '+d+' ÷ 2.'}}
+  const W=ent(r,6,12),H=ent(r,5,9),w=ent(r,2,W-3),h=ent(r,2,H-2),u=18;
+  const t=(x,y,v)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="13">'+v+' cm</text>';
+  const svg=(pts,extra)=>'<svg viewBox="-44 -16 '+(W*u+90)+' '+(H*u+44)+'" style="width:100%;max-width:340px;display:block;margin:10px 0"><polygon points="'+pts+'" fill="#1f3d50" stroke="#e8b26f" stroke-width="3"/>'+t(W*u/2,H*u+18,W)+t(-22,H*u/2+4,H)+extra+'</svg>';
+  if(niv<=1){const P=2*(W+H);return{type:'num',rep:String(P),q:'Voici l\'enclos rectangulaire du castor.'+svg('0,0 '+W*u+',0 '+W*u+','+H*u+' 0,'+H*u,'')+'Quelle longueur de clôture faut-il pour en faire le tour, en cm ?',expl:'Réponse : '+P+' cm. Le périmètre d\'un rectangle vaut 2 × (longueur + largeur) = 2 × ('+W+' + '+H+').'}}
+  const L=svg('0,0 '+(W-w)*u+',0 '+(W-w)*u+','+h*u+' '+W*u+','+h*u+' '+W*u+','+H*u+' 0,'+H*u,t((W-w/2)*u,h*u-6,w)+t((W-w)*u+24,h*u/2+4,h));
+  if(niv===2||r()<.5){const a=W*H-w*h;return{type:'num',rep:String(a),q:'On a découpé un coin rectangulaire dans une planche rectangulaire (tous les angles sont droits).'+L+'Quelle est l\'aire de la planche restante, en cm² ?',expl:'Réponse : '+a+' cm². Grand rectangle moins le coin enlevé : '+W+' × '+H+' − '+w+' × '+h+' = '+W*H+' − '+w*h+'.'}}
+  const P=2*(W+H);return{type:'num',rep:String(P),q:'On a découpé un coin rectangulaire dans une planche rectangulaire (tous les angles sont droits).'+L+'Quel est le périmètre de la planche restante, en cm ?',expl:'Réponse : '+P+' cm. Piège classique : enlever un coin ne change pas le périmètre ! Les deux petits côtés du coin remplacent exactement les morceaux retirés : 2 × ('+W+' + '+H+').'};
+};
+
+GEN.fraction=function(r,niv){
+  if(niv<=1){const k=ent(r,2,9),N=k*6;return{type:'num',rep:String(k),q:'Le castor a <b>'+N+'</b> noisettes. Il en mange la <b>moitié du tiers</b>. Combien en mange-t-il ?',expl:'Réponse : '+k+'. Le tiers de '+N+' vaut '+N/3+', et la moitié de '+N/3+' vaut '+k+'.'}}
+  if(niv===2){const q=choisir(r,[3,4,5,6,8]),p=ent(r,2,q-1),k=ent(r,2,12);return{type:'num',rep:String(p*k),q:'Combien valent les <b>'+p+'/'+q+'</b> de <b>'+q*k+'</b> ?',expl:'Réponse : '+p*k+'. Un '+q+'e de '+q*k+' vaut '+k+' ; on en prend '+p+' : '+p+' × '+k+'.'}}
+  if(niv===3){const x=choisir(r,[5,15,20,25,30,40,60,75]),N=20*ent(r,2,15),v=x*N/100;return{type:'num',rep:String(v),q:'Un jeu coûte <b>'+N+' €</b>. Il est en promotion : <b>−'+x+' %</b>. De combien d\'euros le prix baisse-t-il ?',expl:'Réponse : '+v+' €. '+x+' % de '+N+' = '+N+' × '+x+' ÷ 100. Astuce : 10 % de '+N+' vaut '+N/10+', on s\'en sert comme brique.'}}
+  const N=400*ent(r,1,3),a=choisir(r,[10,20,25,50]),b=choisir(r,[10,20,25,50]),v=N*(100-a)*(100-b)/10000;
+  return{type:'num',rep:String(v),q:'Un vélo coûte <b>'+N+' €</b>. Son prix baisse de <b>'+a+' %</b>, puis le nouveau prix baisse encore de <b>'+b+' %</b>. Quel est le prix final, en euros ?',expl:'Réponse : '+v+' €. Après la 1re baisse : '+N*(100-a)/100+' €. La 2e baisse s\'applique à ce nouveau prix, pas au prix de départ (les pourcentages ne s\'additionnent pas).'};
+};
+
+GEN.age=function(r,niv){
+  const P=melanger(r,['Léo','Mia','Sam','Inès','Noé','Zoé']);
+  if(niv<=2){const d=ent(r,2,8),b=ent(r,4,12);return{type:'num',rep:String(b),q:P[0]+' a <b>'+d+' ans de plus</b> que '+P[1]+'. À eux deux, ils ont <b>'+(2*b+d)+' ans</b>. Quel âge a '+P[1]+' ?',expl:'Réponse : '+b+' ans. Si on enlève les '+d+' ans d\'écart, il reste '+2*b+' ans à partager en deux parts égales.'}}
+  const k=ent(r,2,6),b=ent(r,5,14),A=2*(b+k)-k;
+  return{type:'num',rep:String(b),q:P[0]+' a <b>'+A+' ans</b>. Dans <b>'+k+' ans</b>, son âge sera exactement le double de celui de '+P[1]+'. Quel âge a '+P[1]+' aujourd\'hui ?',expl:'Réponse : '+b+' ans. Dans '+k+' ans, '+P[0]+' aura '+(A+k)+' ans, donc '+P[1]+' aura '+(A+k)/2+' ans ; aujourd\'hui : '+(A+k)/2+' − '+k+'.'};
+};
+
+GEN.denombre=function(r,niv){
+  if(niv<=2){const a=ent(r,2,5),b=ent(r,2,4),c=ent(r,2,3),n=niv<=1?a*b:a*b*c;
+    return{type:'num',rep:String(n),q:'Le castor a <b>'+a+'</b> bonnets, <b>'+b+'</b> écharpes'+(niv>1?' et <b>'+c+'</b> paires de bottes':'')+', tous différents. De combien de façons peut-il s\'habiller avec un objet de chaque sorte ?',expl:'Réponse : '+n+'. Chaque choix se combine avec tous les autres : on multiplie, '+a+' × '+b+(niv>1?' × '+c:'')+'.'}}
+  const trois=niv>=4,k=trois?ent(r,3,7):ent(r,5,14);let L=[];
+  for(let x=trois?100:10;x<=(trois?999:99);x++)if(String(x).split('').reduce((s,c)=>s+ +c,0)===k)L.push(x);
+  return{type:'num',rep:String(L.length),q:'Combien y a-t-il de nombres à <b>'+(trois?'trois':'deux')+' chiffres</b> dont la somme des chiffres vaut <b>'+k+'</b> ?',expl:'Réponse : '+L.length+'. '+(L.length<=12?'Les voici : '+L.join(', ')+'. ':'')+'Méthode : range-les par chiffre de gauche pour n\'en oublier aucun.'};
+};
+
+GEN.balance=function(r,niv){
+  const F=melanger(r,['🍎','🍐','🍊','🍋','🥝']);
+  if(niv<=2){const a=ent(r,3,12),b=ent(r,2,9);return{type:'num',rep:String(b),q:'Sur la balance du castor :<br><span style="font-size:1.4rem">'+F[0]+' + '+F[0]+' + '+F[1]+' = '+(2*a+b)+'<br>'+F[0]+' + '+F[1]+' = '+(a+b)+'</span><br>Combien vaut '+F[1]+' ?',expl:'Réponse : '+b+'. La 1re ligne a un '+F[0]+' de plus que la 2e, donc '+F[0]+' = '+(2*a+b)+' − '+(a+b)+' = '+a+'. Ensuite '+F[1]+' = '+(a+b)+' − '+a+'.'}}
+  let a,b,c;do{a=ent(r,3,15);b=ent(r,3,15);c=ent(r,3,15)}while(a===b||b===c||a===c);
+  const tot=niv>=4||r()<.4;
+  return{type:'num',rep:String(tot?a+b+c:c),q:'Sur la balance du castor :<br><span style="font-size:1.4rem">'+F[0]+' + '+F[1]+' = '+(a+b)+'<br>'+F[1]+' + '+F[2]+' = '+(b+c)+'<br>'+F[0]+' + '+F[2]+' = '+(a+c)+'</span><br>Combien vaut '+(tot?F[0]+' + '+F[1]+' + '+F[2]:F[2])+' ?',
+    expl:'Réponse : '+(tot?a+b+c:c)+'. En additionnant les trois lignes, on compte chaque fruit deux fois : '+2*(a+b+c)+', donc les trois ensemble valent '+(a+b+c)+'. Alors '+F[2]+' = '+(a+b+c)+' − '+(a+b)+' = '+c+'.'};
+};
+
+GEN.cubes=function(r,niv){
+  if(niv<=2){const n=ent(r,3,niv+4),w=ent(r,1,niv+1),v=w*n*(n+1)/2;return{type:'num',rep:String(v),q:'Le castor construit un escalier de <b>'+n+' marches</b> avec des cubes. La 1re marche fait 1 cube de haut, la 2e fait 2 cubes de haut, et ainsi de suite. L\'escalier fait <b>'+w+' cube'+(w>1?'s':'')+' de large</b>. Combien de cubes faut-il en tout ?',expl:'Réponse : '+v+'. Vu de côté : '+Array.from({length:n},(_,i)=>i+1).join(' + ')+' = '+n*(n+1)/2+' cubes'+(w>1?', multipliés par la largeur '+w:'')+'.'}}
+  const n=ent(r,3,niv+2),k=choisir(r,niv>=4?[0,1,2]:[1,2,3]),v=[(n-2)**3,6*(n-2)**2,12*(n-2),8][k];
+  return{type:'num',rep:String(v),q:'Un grand cube est fait de <b>'+n+' × '+n+' × '+n+'</b> petits cubes. On peint tout l\'extérieur du grand cube, puis on le démonte. Combien de petits cubes ont <b>exactement '+k+' face'+(k>1?'s':'')+' peinte'+(k>1?'s':'')+'</b> ?',
+    expl:'Réponse : '+v+'. '+['Ce sont les cubes cachés à l\'intérieur : ('+n+' − 2)³.','Ce sont les cubes au milieu des faces : 6 faces × ('+n+' − 2)².','Ce sont les cubes le long des arêtes, sans les coins : 12 arêtes × ('+n+' − 2).','Ce sont les 8 coins du cube, quelle que soit sa taille.'][k]};
+};
+
+GEN.magique=function(r,niv){
+  let g=[[2,7,6],[9,5,1],[4,3,8]];const m=ent(r,1,Math.min(niv,3)),c=ent(r,0,9);
+  for(let i=ent(r,0,3);i>0;i--)g=g[0].map((_,x)=>g.map(l=>l[x]).reverse());
+  if(r()<.5)g=g.map(l=>l.slice().reverse());
+  g=g.map(l=>l.map(v=>v*m+c));const S=15*m+3*c;
+  const vu=new Set(),lig=r()<.5,i=ent(r,0,2);for(let j=0;j<3;j++)vu.add(lig?i*3+j:j*3+i);
+  const cache=melanger(r,[0,1,2,3,4,5,6,7,8].filter(x=>!vu.has(x)));
+  const cible=cache[0];if(niv<=2){vu.add(cache[1]);vu.add(cache[2])}
+  let t='<table class="obj" style="font-size:1.3rem">';
+  for(let y=0;y<3;y++){t+='<tr>';for(let x=0;x<3;x++){const k=y*3+x;t+='<td style="border:2px solid #1f3d50;width:54px;height:54px">'+(k===cible?'<b style="color:#ffd35c">?</b>':vu.has(k)?g[y][x]:'')+'</td>'}t+='</tr>'}
+  t+='</table>';
+  return{type:'num',rep:String(g[Math.floor(cible/3)][cible%3]),q:'Dans ce carré magique, les trois lignes, les trois colonnes et les deux diagonales ont <b>la même somme</b>'+(niv<=2?' : '+S:'')+'.'+t+'Quel nombre se cache derrière le « ? »',
+    expl:'Réponse : '+g[Math.floor(cible/3)][cible%3]+'. La somme magique vaut '+S+' (la '+(lig?'ligne':'colonne')+' complète la donne) et la case du centre vaut toujours le tiers de cette somme : '+S/3+'. Carré complet : '+g.map(l=>l.join(' ')).join(' / ')+'.'};
+};
+
+/* ---------- codes secrets (Al-Kindi) ---------- */
+GEN.crypto=function(r,niv,opt){
+  const mots=['CASTOR','BARRAGE','RIVIERE','SECRET','MESSAGE','CHIFFRE','ENIGME','ESPION','CLAVIER','RESEAU','LOGIQUE','FORET','MYSTERE','TRESOR','SIGNAL'];
+  const c=opt.concept,A=ch=>ch.charCodeAt(0)-65,L=n=>String.fromCharCode(((n%26)+26)%26+65);
+  const m=choisir(r,mots);let ex=choisir(r,mots);while(ex===m)ex=choisir(r,mots);
+  const boite=t=>'<span class="prog" style="letter-spacing:5px;font-size:1.3rem">'+t+'</span>';
+  if(c==='frequence'){
+    const ph=choisir(r,['LE CASTOR RONGE LE CHENE PRES DE LA RIVIERE','ELLE PREPARE UNE CACHETTE SECRETE DANS LA FORET','LES ELEVES CHERCHENT LE MESSAGE SECRET','CETTE ENIGME EST RESERVEE AUX MEILLEURS ESPIONS']),k=ent(r,2,12);
+    const ch=[...ph].map(x=>x===' '?' ':L(A(x)+k)).join('');
+    return{type:'num',rep:String(k),q:'Ce message a été chiffré en décalant <b>toutes</b> les lettres du même nombre de places dans l\'alphabet :<br>'+boite(ch)+'<br>En français, la lettre la plus fréquente est presque toujours le <b>E</b>. De combien de places a-t-on décalé ?',
+      expl:'Réponse : '+k+'. La lettre la plus fréquente du message est '+L(4+k)+' : c\'est donc le E déguisé, et de E à '+L(4+k)+' il y a '+k+' places. Le message était : « '+ph+' ». C\'est l\'analyse de fréquences, inventée par le savant Al-Kindi.'};
+  }
+  let f,regle,e;
+  if(c==='nombres'){const d=niv>=4?ent(r,1,5):0;f=w=>[...w].map(x=>A(x)+1+d).join('-');
+    regle=d?'Chaque lettre est remplacée par un nombre. Avec le même code, <b>'+ex+'</b> s\'écrit <b>'+f(ex)+'</b>.':'Chaque lettre est remplacée par son rang dans l\'alphabet : A = 1, B = 2, C = 3… Z = 26.';
+    e=d?'Chaque lettre vaut son rang dans l\'alphabet plus '+d+' (A = '+(1+d)+', B = '+(2+d)+'…).':'On remplace chaque nombre par la lettre de ce rang.'}
+  else if(c==='miroir'){f=w=>[...w].map(x=>L(25-A(x))).join('');
+    regle=niv>=4?'Avec ce code, <b>'+ex+'</b> s\'écrit <b>'+f(ex)+'</b>.':'L\'alphabet est retourné comme dans un miroir : A ↔ Z, B ↔ Y, C ↔ X, et ainsi de suite.';
+    e='C\'est le code « miroir » (Atbash) : la 1re lettre de l\'alphabet échange avec la dernière, la 2e avec l\'avant-dernière…'}
+  else if(c==='transposition'){f=w=>{let o='';for(let i=0;i<w.length;i+=2)o+=(w[i+1]||'')+w[i];return o};
+    regle='Avec ce code, <b>'+ex+'</b> s\'écrit <b>'+f(ex)+'</b>. Aucune lettre n\'est remplacée : elles changent seulement de place.';
+    e='Les lettres sont échangées deux par deux (la 1re avec la 2e, la 3e avec la 4e…). C\'est un chiffrement par transposition.'}
+  else{const cle=choisir(r,niv>=4?['BAC','CAB','DB','ACE']:['AB','BA','BC']);f=w=>[...w].map((x,i)=>L(A(x)+A(cle[i%cle.length]))).join('');
+    regle='La clé est <b>'+cle+'</b>. Chaque lettre de la clé donne un décalage (A = 0, B = 1, C = 2…). On décale la 1re lettre du message avec la 1re lettre de la clé, la 2e avec la 2e, et on reprend la clé au début quand elle est finie.';
+    e='Pour déchiffrer, on recule des décalages '+[...cle].map(A).join(', ')+' répétés en boucle. C\'est le chiffre de Vigenère.'}
+  return{type:'txt',rep:m,q:regle+'<br>Quel mot se cache derrière '+boite(f(m))+' ?',expl:'Le mot est '+m+'. '+e};
+};
+
 /* ---------- catalogue des types de défis ---------- */
 const CASTOR=[
  {id:'grille',emo:'🤖',fam:'Programmer un robot',p:[3,3,3,2],titres:['Le castor livreur','Le robot bûcheron','La tondeuse du barrage'],txt:'Suivre ou écrire une suite d\'ordres sur une grille. Présent à chaque édition.'},
@@ -313,18 +417,69 @@ const ALGOREA=[
 ];
 const CONF={3:'🔥🔥🔥 Presque sûr',2:'🔥🔥 Probable',1:'🔥 Possible'};
 
+const KANGOUROU=[
+ {id:'calcul',emo:'🧮',fam:'Calcul malin',p:[3,3,3,3],titres:['Sans calculatrice !','Le calcul express','L\'astuce de calcul'],txt:'Priorités, astuces et factorisations : le début de chaque sujet.'},
+ {id:'geo',emo:'📐',fam:'Aires et périmètres',p:[3,3,3,3],titres:['La planche découpée','Le tour de l\'enclos','Figures à mesurer'],txt:'Des figures à découper et recoller dans sa tête.'},
+ {id:'balance',emo:'⚖️',fam:'Balances et symboles',p:[3,2,2,2],titres:['La balance aux fruits','Combien pèse la poire ?','Les fruits mystères'],txt:'Trouver la valeur cachée derrière chaque dessin.'},
+ {id:'logique',emo:'🧩',fam:'Logique',p:[2,2,2,2],titres:['Qui est arrivé premier ?','Les indices','La course'],txt:'Des indices, une seule solution possible.'},
+ {id:'suite',emo:'🔢',fam:'Suites de nombres',p:[2,2,2,1],titres:['Et après ?','La suite mystère','Le motif caché'],txt:'Repérer la règle et prévoir la suite.'},
+ {id:'fraction',emo:'🍕',fam:'Fractions et pourcentages',p:[1,2,3,3],titres:['La part du castor','Les soldes','Une part de part'],txt:'Parts, promotions et pourcentages qui s\'enchaînent.'},
+ {id:'age',emo:'🎂',fam:'Problèmes d\'âges',p:[2,2,3,3],titres:['Quel âge as-tu ?','Le double de ton âge','L\'écart d\'âge'],txt:'Un petit texte à transformer en calcul.'},
+ {id:'denombre',emo:'🎲',fam:'Dénombrement',p:[2,2,3,3],titres:['Combien de façons ?','Tous les compter','Sans en oublier'],txt:'Compter toutes les possibilités sans en oublier.'},
+ {id:'cubes',emo:'🧊',fam:'Géométrie dans l\'espace',p:[2,2,2,3],titres:['Le cube peint','L\'escalier de cubes','Les petits cubes'],txt:'Cubes empilés, faces peintes : il faut voir en 3D.'},
+ {id:'magique',emo:'🔳',fam:'Grilles de nombres',p:[1,2,2,2],titres:['Le carré magique','La case manquante','La grille à compléter'],txt:'Compléter une grille en respectant une règle.'}
+];
+const FFJM=[
+ {id:'logique',emo:'🧩',fam:'Logique et déduction',p:[3,3,3,3],titres:['Le podium','Les indices','Qui est où ?'],txt:'Le grand classique des jeux logiques.'},
+ {id:'suite',emo:'🔢',fam:'Suites logiques',p:[3,2,2,2],titres:['Et après ?','La suite mystère','Le nombre suivant'],txt:'Trouver la règle cachée.'},
+ {id:'balance',emo:'⚖️',fam:'Pesées et symboles',p:[3,3,2,2],titres:['La balance','Les fruits mystères','Le poids caché'],txt:'Retrouver la valeur de chaque objet.'},
+ {id:'magique',emo:'🔳',fam:'Carrés magiques',p:[2,3,3,3],titres:['Le carré magique','La case manquante','Sommes égales'],txt:'Lignes, colonnes, diagonales : toutes la même somme.'},
+ {id:'denombre',emo:'🎲',fam:'Dénombrement',p:[1,2,3,3],titres:['Combien y en a-t-il ?','Tous les compter','Sans en oublier'],txt:'Compter méthodiquement.'},
+ {id:'age',emo:'🎂',fam:'Problèmes d\'âges',p:[2,2,2,2],titres:['Quel âge ?','Le double','L\'écart'],txt:'Un énoncé court, un raisonnement malin.'},
+ {id:'cubes',emo:'🧊',fam:'Cubes et espace',p:[1,2,2,3],titres:['Le cube peint','L\'escalier','Les petits cubes'],txt:'Voir en 3D sans rien construire.'},
+ {id:'sac',emo:'🎒',fam:'Optimisation',p:[0,1,2,2],titres:['Le meilleur choix','Le sac bien rempli','Le maximum'],txt:'Trouver le meilleur total possible.'},
+ {id:'graphe',emo:'🗺️',fam:'Chemins',p:[0,1,2,2],titres:['Le plus court chemin','D\'un point à l\'autre','Le bon trajet'],txt:'Le trajet le plus rapide dans un réseau.'},
+ {id:'tri',emo:'📊',fam:'Rangements',p:[1,1,1,1],titres:['Le moins d\'échanges','Tout remettre en ordre','Rangement'],txt:'Ranger en un minimum de coups.'}
+];
+const ALKINDI=[
+ {id:'code',cle:'cesar',emo:'🏛️',fam:'Chiffre de César',p:[0,0,3,3],titres:['L\'alphabet décalé','Le code de César','Décalage secret'],txt:'Toutes les lettres décalées du même nombre de places.'},
+ {id:'crypto',cle:'nombres',opt:{concept:'nombres'},emo:'🔢',fam:'Lettres en nombres',p:[0,0,3,2],titres:['Des nombres à la place des lettres','Le message chiffré','Rang secret'],txt:'Chaque lettre devient un nombre.'},
+ {id:'crypto',cle:'miroir',opt:{concept:'miroir'},emo:'🪞',fam:'Substitution',p:[0,0,2,2],titres:['L\'alphabet miroir','Lettres échangées','Le code retourné'],txt:'Chaque lettre est remplacée par une autre, toujours la même.'},
+ {id:'crypto',cle:'transposition',opt:{concept:'transposition'},emo:'🔀',fam:'Transposition',p:[0,0,2,3],titres:['Les lettres qui dansent','Le mot mélangé','Chacun change de place'],txt:'Les lettres restent les mêmes mais changent de place.'},
+ {id:'crypto',cle:'frequence',opt:{concept:'frequence'},emo:'📈',fam:'Analyse de fréquences',p:[0,0,2,3],titres:['La lettre la plus fréquente','Sur la piste du E','Compter les lettres'],txt:'La méthode d\'Al-Kindi : compter les lettres pour casser le code.'},
+ {id:'crypto',cle:'vigenere',opt:{concept:'vigenere'},emo:'🗝️',fam:'Chiffre à clé',p:[0,0,1,3],titres:['La clé secrète','Le chiffre de Vigenère','Un décalage par lettre'],txt:'Le décalage change à chaque lettre grâce à un mot-clé.'},
+ {id:'binaire',emo:'💡',fam:'Codage binaire',p:[0,0,1,2],titres:['Le message en lampes','Des 0 et des 1','Le code lumineux'],txt:'Passer d\'un nombre à son écriture en 0 et 1.'},
+ {id:'logique',emo:'🧩',fam:'Déduction',p:[0,0,1,1],titres:['L\'enquête','Les indices','Qui a le message ?'],txt:'Croiser des indices pour trouver la seule solution.'}
+];
+const NIV=['','CM1 – CM2','6e – 5e','4e – 3e','Lycée'];
+const CONCOURS={
+ castor:{nom:'Castor',emo:'🦫',min:1,nb:12,duree:45,cat:CASTOR,info:(a,n)=>'<b>Concours Castor '+a+' — niveau '+NIV[n]+'</b> — '+(a===2026?'du 8 novembre au 19 décembre 2026':a===2025?'jusqu\'au 20 décembre 2025':a===2024?'du 10 novembre au 21 décembre 2024':'de début novembre à mi-décembre '+a+' (dates habituelles, à confirmer)')+'. 45 minutes, 12 défis interactifs, sans connaissance requise.<br>'+['','Défis très visuels : robots, motifs, logique. Pas encore de binaire ni de programmes à lire.','On ajoute le binaire, les chemins et les premiers petits programmes.','Tous les types de défis peuvent tomber, avec des boucles et de l\'optimisation.','Version la plus dure : graphes, optimisation, programmes et transformations dominent.'][n]},
+ algorea:{nom:'Algoréa',emo:'💻',min:1,duree:45,fixe:true,cat:ALGOREA,info:(a,n)=>'<b>Algoréa '+a+' — niveau '+NIV[n]+'</b> — concours de programmation : 3 tours en ligne entre janvier et mai, puis demi-finale en juin et finale en juillet (calendrier habituel, à vérifier sur algorea.org).<br>'+['','Programmation par blocs (Blockly ou Scratch) : séquences, boucles simples et premières variables.','Blocs ou Scratch : on ajoute les conditions et les boucles imbriquées.','Scratch ou Python : toutes les notions jusqu\'aux listes et aux fonctions.','Python : toutes les notions, en plus difficile, et l\'oracle est plus sûr de les voir tomber.'][n]},
+ kangourou:{nom:'Kangourou',emo:'🦘',min:1,nb:12,duree:50,qcm:true,cat:KANGOUROU,info:(a,n)=>'<b>Kangourou des maths '+a+' — niveau '+NIV[n]+'</b> — '+(a===2027?'jeudi 18 mars 2027':a===2026?'jeudi 19 mars 2026':'un jeudi de mars '+a+', pendant la Semaine des maths (date à confirmer)')+'. 24 questions à choix multiple de difficulté croissante, en 50 minutes environ (détails sur mathkang.org).<br>'+['','Sujet « Écoliers » : calcul, figures simples, balances et logique.','Sujet « Benjamins » : on ajoute les fractions et les dénombrements.','Sujet « Cadets » : pourcentages, mises en équation, cubes et calcul astucieux.','Sujets « Juniors » et « Étudiants » : identités remarquables, dénombrement et géométrie plus fine.'][n]+' Ici comme au vrai concours, tu réponds en choisissant parmi 5 propositions.'},
+ ffjm:{nom:'Jeux maths & logiques',emo:'♟️',min:1,nb:9,duree:60,cat:FFJM,info:(a,n)=>'<b>Championnat des jeux mathématiques et logiques '+a+' — niveau '+NIV[n]+'</b> — quarts de finale dans les établissements avant fin janvier '+a+', puis demi-finales et finales au printemps (calendrier à vérifier sur ffjm.org).<br>Catégorie '+['','CM (CM1-CM2)','C1 (6e-5e)','C2 (4e-3e)','lycée'][n]+' : des énigmes à réponse courte, où une seule idée maligne suffit souvent.'},
+ alkindi:{nom:'Al-Kindi',emo:'🔐',min:3,nb:8,duree:45,cat:ALKINDI,info:(a,n)=>'<b>Concours Al-Kindi '+a+' — niveau '+(n===3?'4e – 3e':'2nde')+'</b> — concours de codes secrets réservé aux 4e, 3e et 2nde : plusieurs tours entre décembre et avril, puis une finale en mai (calendrier de l\'édition précédente, à vérifier sur concours-alkindi.fr).<br>'+(n===3?'Décalages, substitutions et premières analyses de fréquences.':'En 2nde : chiffres à clé, transpositions et codes dont on ne donne plus la règle.')}
+};
+const anneeDefaut=c=>auj.getFullYear()+(c==='castor'?(auj.getMonth()===11&&auj.getDate()>20?1:0):(auj.getMonth()>6?1:0));
+
 function predire(concours,annee,niv){
-  if(concours==='algorea')return ALGOREA.filter(d=>d.min<=niv).map(d=>Object.assign({},d,{conf:Math.min(3,d.poids+(niv>=4?1:0))}));
-  const r=hasard(hacher('castor'+annee+'niv'+niv)), n={}, liste=[], cat=CASTOR.map(d=>Object.assign({},d,{poids:d.p[niv-1]})).filter(d=>d.poids>0);
-  const prendre=d=>{n[d.id]=(n[d.id]||0)+1;liste.push(Object.assign({},d,{titre:d.titres[(ent(r,0,2)+n[d.id])%3],conf:Math.max(1,d.poids-(n[d.id]-1))}))};
+  const C=CONCOURS[concours];
+  if(C.fixe)return C.cat.filter(d=>d.min<=niv).map(d=>Object.assign({},d,{conf:Math.min(3,d.poids+(niv>=4?1:0))}));
+  const r=hasard(hacher(concours+annee+'niv'+niv)), n={}, liste=[], cat=C.cat.map(d=>Object.assign({},d,{k:d.cle||d.id,poids:d.p[niv-1]})).filter(d=>d.poids>0);
+  const prendre=d=>{n[d.k]=(n[d.k]||0)+1;liste.push(Object.assign({},d,{titre:d.titres[(ent(r,0,2)+n[d.k])%d.titres.length],conf:Math.max(1,d.poids-(n[d.k]-1))}))};
   cat.filter(d=>d.poids===3).forEach(prendre);
   let garde=0;
-  while(liste.length<12&&garde++<500){
-    const max=cat.some(d=>!n[d.id])?1:2, dispo=cat.filter(d=>(n[d.id]||0)<max);if(!dispo.length)break;
+  while(liste.length<C.nb&&garde++<500){
+    const max=cat.some(d=>!n[d.k])?1:2, dispo=cat.filter(d=>(n[d.k]||0)<max);if(!dispo.length)break;
     let t=r()*dispo.reduce((s,d)=>s+d.poids,0);
     for(const d of dispo){t-=d.poids;if(t<=0){prendre(d);break}}
   }
-  return liste.sort((a,b)=>b.conf-a.conf);
+  return liste.slice(0,C.nb).sort((a,b)=>b.conf-a.conf);
+}
+function enQCM(r,e){
+  const v=Number(e.rep),S=new Set([v]);
+  for(const d of melanger(r,v>=40?[1,2,5,10,-1,-2,-5,-10,20,-20]:[1,2,3,4,-1,-2,-3,-4,5,6])){if(S.size>=5)break;if(v+d>=0)S.add(v+d)}
+  const L=[...S].sort((x,y)=>x-y);
+  e.q+='<div class="choix">'+L.map((x,i)=>'<button data-rep="'+x+'"><b>'+'ABCDE'[i]+')</b> '+x+'</button>').join('')+'</div>';e.type='clic';e.rep=String(v);
 }
 
 /* ---------- état et affichage ---------- */
@@ -337,24 +492,17 @@ const sauver=()=>{try{localStorage.setItem('oracleCastor',JSON.stringify(memo))}
 const cle=i=>etat.concours+etat.annee+'n'+etat.niveau+'-'+i;
 let liste=[];
 
-const NIV=['','CM1 – CM2','6e – 5e','4e – 3e','Lycée'];
-const NIVCASTOR=['','Défis très visuels : robots, motifs, logique. Pas encore de binaire ni de programmes à lire.','On ajoute le binaire, les chemins et les premiers petits programmes.','Tous les types de défis peuvent tomber, avec des boucles et de l\'optimisation.','Version la plus dure : graphes, optimisation, programmes et transformations dominent.'];
-const NIVALGO=['','Programmation par blocs (Blockly ou Scratch) : séquences, boucles simples et premières variables.','Blocs ou Scratch : on ajoute les conditions et les boucles imbriquées.','Scratch ou Python : toutes les notions jusqu\'aux listes et aux fonctions.','Python : toutes les notions, en plus difficile, et l\'oracle est plus sûr de les voir tomber.'];
-function infos(){
-  const a=etat.annee, n=etat.niveau;
-  if(etat.concours==='castor'){
-    const dates=a===2026?'du 8 novembre au 19 décembre 2026':a===2025?'jusqu\'au 20 décembre 2025':a===2024?'du 10 novembre au 21 décembre 2024':'de début novembre à mi-décembre '+a+' (dates habituelles, à confirmer)';
-    return '<b>Concours Castor '+a+' — niveau '+NIV[n]+'</b> — '+dates+'. 45 minutes, 12 défis interactifs, sans connaissance requise.<br>'+NIVCASTOR[n]+'<br><small>Voici les types de défis que l\'oracle voit pour ce niveau en '+a+'. Change de niveau ou d\'année : le concours change.</small>';
-  }
-  return '<b>Algoréa '+a+' — niveau '+NIV[n]+'</b> — 3 tours en ligne entre janvier et mai, puis demi-finale en juin et finale en juillet (calendrier habituel, à vérifier sur algorea.org).<br>'+NIVALGO[n]+'<br><small>Les notions arrivent dans le même ordre chaque année : l\'oracle te dit à quel tour t\'attendre à chacune.</small>';
-}
+function infos(){return CONCOURS[etat.concours].info(etat.annee,etat.niveau)+'<br><small>Voici ce que l\'oracle voit pour ce niveau en '+etat.annee+'. Change de niveau ou d\'année : le concours change.</small>'}
 
 function afficher(){
-  document.querySelectorAll('#onglets button').forEach(b=>b.classList.toggle('actif',b.dataset.c===etat.concours));
   document.querySelectorAll('#niveaux button').forEach(b=>b.classList.toggle('actif',+b.dataset.n===etat.niveau));
   $('contenu').hidden=!etat.niveau;
   $('etape').textContent=etat.niveau?'Ton niveau (clique pour en changer)':'1. Choisis ton niveau : le concours change selon ton niveau';
   if(!etat.niveau)return;
+  const dispo=Object.keys(CONCOURS).filter(c=>CONCOURS[c].min<=etat.niveau);
+  if(!dispo.includes(etat.concours)){etat.concours='castor';etat.annee=anneeDefaut('castor')}
+  $('onglets').innerHTML=dispo.map(c=>'<button data-c="'+c+'"'+(c===etat.concours?' class="actif"':'')+'>'+CONCOURS[c].emo+' '+CONCOURS[c].nom+'</button>').join('');
+  $('examen').textContent='⏱️ Examen blanc ('+CONCOURS[etat.concours].duree+' min)';
   $('an').textContent=etat.annee;$('info').innerHTML=infos();
   liste=predire(etat.concours,etat.annee,etat.niveau);
   $('cartes').innerHTML=liste.map((d,i)=>{const m=memo[cle(i)]||{};
@@ -368,6 +516,7 @@ let ex=null, tentative=0, exam=null, minuteur=null;
 function ouvrir(i,graine){
   const d=liste[i], r=hasard(hacher(graine||(cle(i)+'/'+etat.niveau+'/'+(tentative++)+'/'+Date.now())));
   ex=Object.assign(GEN[d.id](r,etat.niveau,d.opt),{i,fini:false});
+  if(CONCOURS[etat.concours].qcm&&ex.type==='num')enQCM(r,ex);
   $('exTitre').textContent=d.emo+' '+d.titre;
   $('exSous').innerHTML=exam?'Examen blanc — question '+(exam.n+1)+' / '+liste.length+' — <span class="chrono" id="chrono"></span>':d.fam;
   $('exEnonce').innerHTML=ex.q;
@@ -400,12 +549,10 @@ function bilan(temps){
   $('exEnonce').innerHTML='<p style="font-size:2rem;margin:10px 0"><b>'+e.score+' / '+t+'</b></p><p>'+(p>=.8?'🏆 Excellent ! L\'oracle te voit très bien classé.':p>=.5?'👍 Bien joué. Retravaille les types de défis ratés.':'💪 Continue l\'entraînement, défi par défi : ça vient vite.')+'</p>';
   $('exRep').innerHTML='<button class="btn" id="quitter">Retour aux prédictions</button>';$('exVerdict').className='verdict';
 }
-function lancerExamen(){exam={n:0,score:0,fin:Date.now()+45*60000,graine:Date.now()};clearInterval(minuteur);minuteur=setInterval(tic,1000);ouvrir(0,'exam'+exam.graine+'/0/'+etat.niveau)}
+function lancerExamen(){exam={n:0,score:0,fin:Date.now()+CONCOURS[etat.concours].duree*60000,graine:Date.now()};clearInterval(minuteur);minuteur=setInterval(tic,1000);ouvrir(0,'exam'+exam.graine+'/0/'+etat.niveau)}
 
 /* ---------- événements ---------- */
-$('onglets').onclick=e=>{const c=e.target.dataset.c;if(!c)return;etat.concours=c;
-  const fin=auj.getMonth()===11&&auj.getDate()>20;
-  etat.annee=auj.getFullYear()+(c==='algorea'?(auj.getMonth()>6?1:0):(fin?1:0));afficher()};
+$('onglets').onclick=e=>{const b=e.target.closest('button');if(!b)return;etat.concours=b.dataset.c;etat.annee=anneeDefaut(etat.concours);afficher()};
 $('moins').onclick=()=>{etat.annee--;afficher()};$('plus').onclick=()=>{etat.annee++;afficher()};
 $('niveaux').onclick=e=>{const b=e.target.closest('button');if(!b)return;etat.niveau=+b.dataset.n;memo.niveau=etat.niveau;sauver();afficher()};
 $('examen').onclick=lancerExamen;$('fermer').onclick=fermer;
