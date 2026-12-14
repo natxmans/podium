@@ -210,6 +210,35 @@ body.clair .epreuves .fait{background:rgba(30,158,99,.12)}
 .vcode{margin-top:12px;font-size:.9rem;color:var(--doux)}
 .vcode summary{cursor:pointer}
 .vcode pre{margin:8px 0 0}
+.terrain{display:grid;gap:3px;margin:12px 0;max-width:100%}
+.terrain div{aspect-ratio:1;border-radius:8px;background:rgba(127,140,170,.16);border:1px solid var(--bord);display:grid;place-items:center;font-size:1.3rem}
+.terrain .mur{background:#56607a;border-color:#56607a}
+.terrain .passe{background:rgba(61,220,151,.3)}
+.editeur{margin-top:14px;border:1px solid var(--bord);border-radius:14px;padding:12px}
+.langs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:.9rem;color:var(--doux)}
+.langs button{padding:6px 12px;border-radius:99px;border:2px solid var(--bord);background:transparent;color:var(--texte);cursor:pointer;font-weight:700}
+.langs button.actif{border-color:var(--mat);background:color-mix(in srgb,var(--mat) 18%,transparent)}
+.langs small{font-weight:600;color:var(--doux)}
+.palette{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.palette button,.bloc{border:0;border-radius:8px;padding:8px 12px;background:#4a7fd6;color:#fff;font-weight:700;font-size:.92rem}
+.palette button{cursor:pointer}
+.palette .r,.bloc.rp{background:#3f9d5a}
+.programme{background:rgba(127,140,170,.12);border-radius:10px;padding:10px;display:grid;gap:6px;justify-items:start}
+.titreP{font-size:.78rem;font-weight:800;color:var(--doux);text-transform:uppercase;letter-spacing:.08em}
+.bloc{display:inline-flex;align-items:center;gap:8px}
+.bloc.rp{display:grid;gap:6px;justify-items:start;padding:8px}
+.bloc .tete{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bloc .tete button,.bloc .x{border:0;border-radius:6px;min-width:26px;height:26px;background:rgba(255,255,255,.25);color:#fff;font-weight:800;cursor:pointer}
+.corps{display:grid;gap:6px;justify-items:start;margin-left:6px;padding:6px 6px 6px 10px;border-left:4px solid rgba(255,255,255,.5);min-width:150px}
+.ici{border:2px dashed rgba(127,140,170,.7);background:transparent;color:var(--texte);border-radius:8px;padding:5px 10px;font-size:.82rem;cursor:pointer}
+.bloc.rp .ici{color:#fff;border-color:rgba(255,255,255,.65)}
+.bloc.cible{outline:3px solid var(--or);outline-offset:1px}
+.vide{margin:0;color:var(--doux);font-size:.9rem}
+.reste{margin-top:8px;font-size:.88rem;color:var(--doux);font-weight:700}
+.reste.trop{color:var(--rouge)}
+#py{width:100%;min-height:150px;border-radius:10px;border:2px solid var(--bord);background:#16213f;color:#e6eeff;font-family:"Cascadia Code",Consolas,monospace;font-size:1rem;padding:12px;line-height:1.5;tab-size:4}
+.aide{font-size:.85rem;color:var(--doux);margin:8px 0 0}
+.aide code{background:rgba(127,140,170,.2);border-radius:5px;padding:1px 5px}
 footer{text-align:center;color:var(--doux);font-size:.85rem;padding:0 18px 40px;max-width:900px;margin:0 auto}
 footer a{color:#d7ddf5;text-decoration:none;border-bottom:1px solid var(--bord)}
 footer a:hover{color:var(--accent);border-color:var(--accent)}
@@ -450,6 +479,118 @@ GEN.programme=function(r,niv,opt){
   return{type:'num',rep:String(rep),q:'Suis ces instructions dans l\'ordre, comme le ferait un ordinateur.'+texte+'<p class="quest">'+question+'</p><details class="vcode"><summary>Tu sais coder ? Voir les mêmes instructions écrites en programme</summary><pre>'+code+'</pre></details>',expl:'Réponse : '+rep+'. '+e};
 };
 
+
+/* ---------- robot à programmer (Algoréa) : blocs ou Python ---------- */
+const DIR={D:[1,0,'droite','→','la droite'],G:[-1,0,'gauche','←','la gauche'],H:[0,-1,'haut','↑','le haut'],B:[0,1,'bas','↓','le bas']};
+const aplatir=(L,out=[])=>{for(const b of L){if(out.length>600)break;if(b.c){for(let i=0;i<b.n;i++)aplatir(b.c,out)}else out.push(b.m)}return out};
+const compter=L=>L.reduce((s,b)=>s+1+(b.c?compter(b.c):0),0);
+const enTexte=L=>L.map(b=>b.c?'répéter '+b.n+' fois [ '+enTexte(b.c)+' ]':DIR[b.m][3]).join(' ');
+const enPython=(L,ind='')=>L.map(b=>b.c?ind+'for loop in range('+b.n+'):\n'+(enPython(b.c,ind+'    ')||ind+'    pass'):ind+DIR[b.m][2]+'()').join('\n');
+function lirePython(txt){
+  const racine=[],pile=[{ind:0,c:racine}],CODE={droite:'D',gauche:'G',haut:'H',bas:'B'};let attend=null;
+  const lignes=String(txt).replace(/\t/g,'    ').split('\n');
+  for(let i=0;i<lignes.length;i++){
+    const brut=lignes[i],t=brut.trim();if(!t||t[0]==='#')continue;
+    const ind=brut.match(/^ */)[0].length;let haut=pile[pile.length-1],m;
+    if(attend){if(ind<=haut.ind)return{err:'Ligne '+(i+1)+' : après « for … : », les lignes à répéter doivent être décalées vers la droite (4 espaces).'};pile.push({ind,c:attend.c});attend=null}
+    else{while(pile.length>1&&ind<pile[pile.length-1].ind)pile.pop();if(ind!==pile[pile.length-1].ind)return{err:'Ligne '+(i+1)+' : le décalage au début de la ligne ne correspond à rien.'}}
+    haut=pile[pile.length-1];
+    if(m=t.match(/^(droite|gauche|haut|bas)\s*\(\s*\)$/))haut.c.push({m:CODE[m[1]]});
+    else if(m=t.match(/^for\s+\w+\s+in\s+range\s*\(\s*(\d+)\s*\)\s*:$/)){const n=+m[1];if(n<1||n>50)return{err:'Ligne '+(i+1)+' : le nombre de répétitions doit être entre 1 et 50.'};const b={n,c:[]};haut.c.push(b);attend=b}
+    else if(t!=='pass')return{err:'Ligne '+(i+1)+' : je ne comprends pas « '+echapper(t)+' ». Instructions possibles : droite() gauche() haut() bas() et « for loop in range(3): ».'};
+  }
+  if(attend)return{err:'Il manque les instructions à répéter après le dernier « for … : ».'};
+  return{prog:racine};
+}
+function executer(e){
+  const n=compter(e.prog);
+  if(!n)return{ok:false,trace:[],msg:'Ton programme est vide.'};
+  if(n>e.max)return{ok:false,trace:[],msg:'Ton programme utilise '+n+' blocs : le maximum est '+e.max+'. Pense à « répéter ».'};
+  const M=aplatir(e.prog),trace=[];let x=e.dep[0],y=e.dep[1];
+  for(let i=0;i<M.length;i++){
+    const d=DIR[M[i]],nx=x+d[0],ny=y+d[1];
+    if(nx<0||ny<0||nx>=e.w||ny>=e.h)return{ok:false,trace,msg:'Le robot sort de la grille au déplacement n° '+(i+1)+'.'};
+    if(e.murs.has(nx+','+ny))return{ok:false,trace,msg:'Le robot se cogne contre un mur au déplacement n° '+(i+1)+'.'};
+    x=nx;y=ny;trace.push([x,y]);
+  }
+  return x===e.but[0]&&y===e.but[1]?{ok:true,trace,msg:'Le robot arrive sur le drapeau.'}:{ok:false,trace,msg:'Le robot ne s\'arrête pas sur le drapeau.'};
+}
+GEN.robot=function(r,niv,opt){
+  const mode=(opt&&opt.mode)||(niv<=1?'suite':'boucle'),K=['D','G','H','B'],OPP={D:'G',G:'D',H:'B',B:'H'};
+  const autre=m=>{let x;do{x=choisir(r,K)}while(x===m||x===OPP[m]);return x};
+  let sol,w,h,dep,but,murs,ok=false;
+  for(let essai=0;essai<400&&!ok;essai++){
+    const a=choisir(r,K),b=autre(a);
+    if(mode==='suite'){sol=[];let p=null;for(let i=0;i<3+niv;i++){let m;do{m=choisir(r,K)}while(p&&m===OPP[p]);sol.push({m});p=m}}
+    else if(mode==='imbriquee'){sol=[{n:ent(r,2,3),c:[{n:ent(r,2,niv>=4?3:2),c:[{m:a}]},{m:b}]}];if(niv>=4)sol.unshift({m:b})}
+    else{
+      sol=[{n:ent(r,niv===2?2:3,niv===2?3:4),c:niv<=1?[{m:a}]:[{m:a},{m:b}]}];
+      if(niv>=3)sol.unshift({m:choisir(r,[a,b])});
+      if(niv>=4)sol.push({n:ent(r,2,3),c:[{m:a}]});
+    }
+    let x=0,y=0,simple=true,cells=[[0,0]];const vus=new Set(['0,0']);
+    for(const m of aplatir(sol)){x+=DIR[m][0];y+=DIR[m][1];const k=x+','+y;if(vus.has(k)){simple=false;break}vus.add(k);cells.push([x,y])}
+    if(!simple)continue;
+    const dist=Math.abs(x)+Math.abs(y),long=cells.length-1;if(mode==='suite'?dist<Math.max(3,long-2):dist<long)continue;
+    const xs=cells.map(c=>c[0]),ys=cells.map(c=>c[1]),x0=Math.min(...xs),y0=Math.min(...ys),bw=Math.max(...xs)-x0+1,bh=Math.max(...ys)-y0+1;
+    if(bw>8||bh>8)continue;
+    const marge=t=>{const total=Math.min(8,Math.max(4,t+ent(r,0,2)));return[ent(r,0,total-t),total]},mx=marge(bw),my=marge(bh);
+    w=mx[1];h=my[1];cells=cells.map(c=>[c[0]-x0+mx[0],c[1]-y0+my[0]]);dep=cells[0];but=cells[cells.length-1];
+    const chemin=new Set(cells.map(c=>c.join(',')));murs=new Set();
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(!chemin.has(i+','+j)&&r()<.22)murs.add(i+','+j);
+    ok=true;
+  }
+  if(!ok){sol=[{m:'D'},{m:'D'},{m:'B'}];w=4;h=4;dep=[0,0];but=[2,1];murs=new Set(['3,3'])}
+  const max=compter(sol)+(mode==='suite'?1:0);
+  let g='<div class="terrain" style="grid-template-columns:repeat('+w+',minmax(0,44px))">';
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=i+','+j,f=k===but.join(',')?'🏁':'';g+='<div data-c="'+k+'" data-fond="'+f+'"'+(murs.has(k)?' class="mur"':'')+'>'+(k===dep.join(',')?'🤖':f)+'</div>'}
+  g+='</div>';
+  return{type:'prog',rep:'',w,h,dep,but,murs,max,sol,prog:[],cur:'',py:'',
+    q:'Écris un programme pour que le robot 🤖 arrive sur le drapeau 🏁, sans toucher les murs gris ni sortir de la grille. Tu as droit à <b>'+max+' blocs</b> au maximum'+(mode==='suite'?'.':' : il faut utiliser « répéter ».')+g+'<div class="editeur"></div>',
+    expl:'Une solution possible : '+enTexte(sol)+'.'};
+};
+function rendreBlocs(L,chem){
+  return L.map((b,i)=>{const p=chem+(chem?'.':'')+i;
+    return b.c?'<div class="bloc rp'+(ex.cur===p?' cible':'')+'"><div class="tete">répéter <button data-pm="'+p+':-1" aria-label="Moins">−</button><b>'+b.n+'</b><button data-pm="'+p+':1" aria-label="Plus">+</button> fois <button class="x" data-del="'+p+'" aria-label="Supprimer">✕</button></div><div class="corps">'+rendreBlocs(b.c,p)+'<button class="ici" data-cur="'+p+'">'+(ex.cur===p?'▸ les blocs s\'ajoutent ici':'＋ ajouter ici')+'</button></div></div>'
+      :'<div class="bloc">avancer vers '+DIR[b.m][4]+' '+DIR[b.m][3]+'<button class="x" data-del="'+p+'" aria-label="Supprimer">✕</button></div>'}).join('');
+}
+function monterEditeur(){
+  const z=$('exEnonce').querySelector('.editeur');if(!z||!ex||ex.type!=='prog')return;
+  const lang=memo.lang||'blocs',n=compter(ex.prog);
+  z.innerHTML='<div class="langs"><span>Choisis ton langage :</span><button data-lang="blocs"'+(lang==='blocs'?' class="actif"':'')+'>🧩 Blocs <small>(conseillé)</small></button><button data-lang="python"'+(lang==='python'?' class="actif"':'')+'>🐍 Python</button></div>'
+    +(lang==='blocs'
+      ?'<div class="palette">'+['D','G','H','B'].map(k=>'<button data-add="'+k+'">avancer vers '+DIR[k][4]+' '+DIR[k][3]+'</button>').join('')+'<button data-add="R" class="r">répéter … fois</button></div><div class="programme"><div class="titreP">Programme du robot</div>'+rendreBlocs(ex.prog,'')+(n?'':'<p class="vide">Clique sur un bloc au-dessus pour l\'ajouter ici.</p>')+(ex.cur?'<button class="ici" data-cur="">＋ ajouter à la suite du programme</button>':'')+'</div><div class="reste'+(n>ex.max?' trop':'')+'">Blocs utilisés : '+n+' / '+ex.max+'</div>'
+      :'<textarea id="py" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Programme Python">'+echapper(ex.py)+'</textarea><p class="aide">Instructions : <code>droite()</code> <code>gauche()</code> <code>haut()</code> <code>bas()</code>. Pour répéter : <code>for loop in range(3):</code> puis les lignes à répéter, décalées de 4 espaces. Maximum : '+ex.max+' instructions.</p>');
+}
+function editer(el){
+  const d=el.dataset;
+  if(d.lang!==undefined){
+    const avant=memo.lang||'blocs';if(d.lang===avant)return;
+    if(d.lang==='python')ex.py=enPython(ex.prog);
+    else{const R=lirePython(ex.py);if(R.err){dire('Corrige d\'abord ton programme Python. '+R.err);return}ex.prog=R.prog;ex.cur=''}
+    memo.lang=d.lang;sauver();monterEditeur();return;
+  }
+  if(ex.fini)return;
+  const lieu=ch=>{let L=ex.prog,b=null;if(ch!=='')for(const i of ch.split('.')){b=L[+i];L=b.c}return{L,b}};
+  if(d.add!==undefined){const L=lieu(ex.cur).L;if(d.add==='R'){L.push({n:2,c:[]});ex.cur=ex.cur+(ex.cur?'.':'')+(L.length-1)}else L.push({m:d.add})}
+  else if(d.del!==undefined){const p=d.del.split('.'),i=+p.pop();lieu(p.join('.')).L.splice(i,1);ex.cur=''}
+  else if(d.pm!==undefined){const [ch,delta]=d.pm.split(':'),b=lieu(ch).b;b.n=Math.max(1,Math.min(12,b.n+ +delta))}
+  else if(d.cur!==undefined)ex.cur=d.cur;
+  monterEditeur();
+}
+let animT=null;
+function animer(){
+  clearInterval(animT);const e=ex,z=$('exEnonce');if(!e||e.type!=='prog')return;
+  const cel=c=>z.querySelector('[data-c="'+c.join(',')+'"]');
+  z.querySelectorAll('.terrain div').forEach(c=>{c.textContent=c.dataset.fond;c.classList.remove('passe')});
+  let prec=cel(e.dep),i=0;if(prec)prec.textContent='🤖';const T=e.trace||[];
+  animT=setInterval(()=>{
+    if(ex!==e||i>=T.length){clearInterval(animT);return}
+    const c=cel(T[i++]);if(!c){clearInterval(animT);return}
+    if(prec){prec.textContent=prec.dataset.fond;prec.classList.add('passe')}c.textContent='🤖';prec=c;
+  },170);
+}
+const dire=msg=>{$('exVerdict').className='verdict ko';$('exVerdict').innerHTML='<b>❌</b> '+msg};
 
 /* ---------- exercices de maths (Kangourou, Jeux mathématiques) ---------- */
 GEN.calcul=function(r,niv){
@@ -713,12 +854,12 @@ const CASTOR=[
  {id:'pile',emo:'🪵',fam:'Piles et files',p:[1,1,1,2],titres:['La pile de rondins','Le tuyau à rondins','Premier arrivé…'],txt:'Dans quel ordre les objets ressortent-ils ?'}
 ];
 const ALGOREA=[
- {id:'grille',opt:{boucle:false},emo:'➡️',fam:'Suivre des ordres',tour:'Tour 1',min:1,poids:3,titre:'Les ordres dans le bon ordre',txt:'Suivre des flèches une par une pour trouver où arrive le castor.'},
- {id:'grille',opt:{boucle:true},emo:'🔁',fam:'Répéter plusieurs fois',tour:'Tour 1',min:1,poids:3,titre:'Répéter au lieu de recopier',txt:'Refaire plusieurs fois la même suite de flèches.'},
+ {id:'robot',opt:{mode:'suite'},emo:'🤖',fam:'Programmer le robot',tour:'Tour 1',min:1,poids:3,titre:'Les ordres dans le bon ordre',txt:'Écrire les déplacements du robot, en blocs ou en Python, pour atteindre le drapeau.'},
+ {id:'robot',opt:{mode:'boucle'},emo:'🔁',fam:'Le bloc « répéter »',tour:'Tour 1',min:1,poids:3,titre:'Répéter au lieu de recopier',txt:'Trop peu de blocs pour tout écrire : il faut utiliser « répéter ».'},
  {id:'programme',opt:{concept:'boucle'},emo:'➕',fam:'Répéter et compter',tour:'Tour 1',min:1,poids:3,titre:'La tirelire qui se remplit',txt:'Ajouter toujours la même chose, plusieurs fois de suite.'},
  {id:'programme',opt:{concept:'variable'},emo:'📦',fam:'Les boîtes (variables)',tour:'Tour 2',min:1,poids:3,titre:'Les boîtes de billes',txt:'Suivre ce que contient chaque boîte, étape par étape.'},
  {id:'programme',opt:{concept:'condition'},emo:'🔀',fam:'Si… sinon…',tour:'Tour 2',min:2,poids:3,titre:'Pair ou impair ?',txt:'Faire une chose ou une autre selon le nombre obtenu.'},
- {id:'programme',opt:{concept:'imbriquee'},emo:'🌀',fam:'Répéter dans une répétition',tour:'Tour 2',min:2,poids:2,titre:'Chaque jour, chaque castor',txt:'Une chose répétée, elle-même répétée : on multiplie.'},
+ {id:'robot',opt:{mode:'imbriquee'},emo:'🌀',fam:'Répéter dans une répétition',tour:'Tour 2',min:2,poids:2,titre:'L\'escalier du robot',txt:'Un bloc « répéter » dans un autre bloc « répéter ».'},
  {id:'programme',opt:{concept:'tantque'},emo:'⏳',fam:'Répéter « tant que »',tour:'Tour 3',min:3,poids:2,titre:'Jusqu\'à ce que…',txt:'Continuer tant qu\'une limite n\'est pas atteinte.'},
  {id:'programme',opt:{concept:'liste'},emo:'📋',fam:'Les listes',tour:'Tour 3',min:3,poids:2,titre:'Les cartes une par une',txt:'Regarder des nombres un par un et garder ceux qu\'il faut.'},
  {id:'programme',opt:{concept:'fonction'},emo:'🧰',fam:'Les machines (fonctions)',tour:'Tour 3',min:3,poids:1,titre:'La machine à nombres',txt:'Une machine qui transforme un nombre, utilisée deux fois.'}
@@ -763,7 +904,7 @@ const ALKINDI=[
 ];
 const NIV=['','CM1 – CM2','6e – 5e','4e – 3e','Lycée'];
 const CONCOURS={
- castor:{nom:'Castor',emo:'🦫',min:1,nb:12,duree:45,cat:CASTOR,info:(a,n)=>'<b>Concours Castor '+a+' — niveau '+NIV[n]+'</b> — '+(a===2026?'du 8 novembre au 19 décembre 2026':a===2025?'jusqu\'au 20 décembre 2025':a===2024?'du 10 novembre au 21 décembre 2024':'de début novembre à mi-décembre '+a+' (dates habituelles, à confirmer)')+'. 45 minutes, 12 défis interactifs, sans connaissance requise.<br>'+['','Défis très visuels : robots, motifs, logique. Pas encore de binaire ni de programmes à lire.','On ajoute le binaire, les chemins et les premiers petits programmes.','Tous les types de défis peuvent tomber, avec des boucles et de l\'optimisation.','Version la plus dure : graphes, optimisation, programmes et transformations dominent.'][n]},
+ castor:{nom:'Castor',emo:'🦫',min:1,nb:12,duree:45,cat:CASTOR,info:(a,n)=>'<b>Concours Castor '+a+' — niveau '+NIV[n]+'</b> — '+(a===2026?'du 8 novembre au 19 décembre 2026':a===2025?'jusqu\'au 20 décembre 2025':a===2024?'du 10 novembre au 21 décembre 2024':'de début novembre à mi-décembre '+a+' (dates habituelles, à confirmer)')+'. 45 minutes, une dizaine de défis interactifs, sans connaissance requise.<br>'+['','Défis très visuels : robots, motifs, logique. Pas encore de binaire ni de programmes à lire.','On ajoute le binaire, les chemins et les premiers petits programmes.','Tous les types de défis peuvent tomber, avec des boucles et de l\'optimisation.','Version la plus dure : graphes, optimisation, programmes et transformations dominent.'][n]},
  algorea:{nom:'Algoréa',emo:'💻',min:1,duree:45,fixe:true,cat:ALGOREA,info:(a,n)=>'<b>Algoréa '+a+' — niveau '+NIV[n]+'</b> — concours de programmation : 3 tours en ligne entre janvier et mai, puis demi-finale en juin et finale en juillet (calendrier habituel, à vérifier sur algorea.org).<br>'+['','Programmation par blocs (Blockly ou Scratch) : séquences, boucles simples et premières variables.','Blocs ou Scratch : on ajoute les conditions et les boucles imbriquées.','Scratch ou Python : toutes les notions jusqu\'aux listes et aux fonctions.','Python : toutes les notions, en plus difficile, et l\'oracle est plus sûr de les voir tomber.'][n]},
  kangourou:{nom:'Kangourou',emo:'🦘',min:1,nb:12,duree:50,qcm:true,cat:KANGOUROU,info:(a,n)=>'<b>Kangourou des maths '+a+' — niveau '+NIV[n]+'</b> — '+(a===2027?'jeudi 18 mars 2027':a===2026?'jeudi 19 mars 2026':'un jeudi de mars '+a+', pendant la Semaine des maths (date à confirmer)')+'. 24 questions à choix multiple de difficulté croissante, en 50 minutes environ (détails sur mathkang.org).<br>'+['','Sujet « Écoliers » : calcul, figures simples, balances et logique.','Sujet « Benjamins » : on ajoute les fractions et les dénombrements.','Sujet « Cadets » : pourcentages, mises en équation, cubes et calcul astucieux.','Sujets « Juniors » et « Étudiants » : identités remarquables, dénombrement et géométrie plus fine.'][n]+' Ici comme au vrai concours, tu réponds en choisissant parmi 5 propositions.'},
  ffjm:{nom:'Jeux maths & logiques',emo:'♟️',min:1,nb:9,duree:60,cat:FFJM,info:(a,n)=>'<b>Championnat des jeux mathématiques et logiques '+a+' — niveau '+NIV[n]+'</b> — quarts de finale dans les établissements avant fin janvier '+a+', puis demi-finales et finales au printemps (calendrier à vérifier sur ffjm.org).<br>Catégorie '+['','CM (CM1-CM2)','C1 (6e-5e)','C2 (4e-3e)','lycée'][n]+' : des énigmes à réponse courte, où une seule idée maligne suffit souvent.'},
@@ -942,15 +1083,21 @@ function afficher(){
 
 /* ---------- exercice ---------- */
 let ex=null, tentative=0, exam=null, minuteur=null;
-const champ=e=>e.type==='clic'?'':'<input id="saisie" autocomplete="off" placeholder="Ta réponse" '+(e.type==='num'?'inputmode="numeric"':'')+'>';
+const champ=e=>e.type==='clic'||e.type==='prog'?'':'<input id="saisie" autocomplete="off" placeholder="Ta réponse" '+(e.type==='num'?'inputmode="numeric"':'')+'>';
 const echapper=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function juger(e,brut){
+  if(e.type==='prog'){const R=executer(e);e.msg=R.msg;e.trace=R.trace;return R.ok}
   if(brut===null||brut===undefined||!String(brut).trim())return false;
   let v=String(brut).trim().toUpperCase().replace(/\s+/g,'');
   if(e.type!=='clic'&&e.binaire)v=v.replace(/^0+/,'');
   return e.type==='expr'?verifExpr(v,e):e.type==='num'?Number(v.replace(',','.'))===Number(e.rep):v===String(e.rep).toUpperCase().replace(/\s+/g,'');
 }
 function lireReponse(){
+  if(ex.type==='prog'){
+    if((memo.lang||'blocs')==='python'){const R=lirePython(ex.py);if(R.err){dire(R.err);return null}ex.prog=R.prog}
+    if(!compter(ex.prog)){dire('Ton programme est vide : ajoute des instructions.');return null}
+    return 'prog';
+  }
   if(ex.type==='clic'){const c=$('exEnonce').querySelector('.choisi');return c?c.dataset.rep:null}
   const v=$('saisie').value;return v.trim()?v:null;
 }
@@ -960,11 +1107,11 @@ function ouvrir(i){
   ex=Object.assign(GEN[d.id](r,etat.niveau,d.opt),{i,fini:false});
   if(CONCOURS[etat.concours].qcm&&ex.type==='num')enQCM(r,ex);
   $('exTitre').textContent=d.emo+' '+d.titre;$('exSous').textContent=d.fam;
-  $('exEnonce').innerHTML=ex.q;
+  $('exEnonce').innerHTML=ex.q;monterEditeur();
   $('exVerdict').className='verdict';$('exVerdict').innerHTML='';
   $('exRep').innerHTML=champ(ex)+'<button class="btn" id="valider">Valider</button>';
   $('voile').classList.add('ouvert');
-  if(ex.type!=='clic')$('saisie').focus();
+  if($('saisie'))$('saisie').focus();
 }
 function valider(){
   if(exam){if(exam.phase==='question'){if(exam.regle.mode==='etoiles')validerVersion();else aller(exam.cur+1)}return}
@@ -974,7 +1121,8 @@ function valider(){
   ex.fini=true;if(juste)fete();
   const b=boutonRep(ex.rep);if(b)b.classList.add('bon');
   $('exVerdict').className='verdict '+(juste?'ok':'ko');
-  $('exVerdict').innerHTML='<b>'+(juste?'✅ Bravo !':'❌ Pas tout à fait.')+'</b> '+ex.expl;
+  $('exVerdict').innerHTML='<b>'+(juste?'✅ Bravo !':'❌ Pas tout à fait.')+'</b> '+(ex.type==='prog'?ex.msg+' ':'')+ex.expl;
+  if(ex.type==='prog')animer();
   if(juste){memo[cle(ex.i)]=Object.assign(memo[cle(ex.i)]||{},{ok:true});sauver();afficher()}
   $('exRep').innerHTML='<button class="btn" id="autre">🎲 Un autre exemple</button><button class="btn sec" id="quitter">Retour aux prédictions</button>';
 }
@@ -982,14 +1130,20 @@ function fermer(){if(document.body.classList.contains('examen'))return;$('voile'
 
 /* ---------- examen : chaque concours a son propre système ---------- */
 const REGLES={
- castor:{mode:'etoiles',n:12,duree:45,vrai:'Comme au vrai Castor : 45 minutes, 12 défis interactifs, chacun en 3 versions. Le vrai concours affiche aussi un score en points ; ici il est compté en étoiles.'},
- algorea:{mode:'etoiles',vrai:'Comme sur la plateforme d\'Algoréa : des versions de plus en plus difficiles et une validation immédiate. Au vrai concours on écrit des programmes ; ici, pas besoin de savoir coder : les instructions sont écrites en français.'},
- alkindi:{mode:'etoiles',n:8,duree:45,vrai:'Comme au premier tour d\'Alkindi : 45 minutes, 8 défis sur ordinateur, sur le modèle du Castor.'},
- kangourou:{n:24,duree:50,pts:[3,4,5],malus:.25,base:24,vrai:'Comme au vrai Kangourou : 24 questions à 5 choix en 50 minutes, sans calculatrice. Tu pars avec 24 points, donc le score va de 0 à 120.'},
- can:{n:30,duree:9,vrai:'Comme à la vraie Course aux nombres : 30 questions en 9 minutes, sans brouillon ni calculatrice.'},
- big:{n:45,duree:45,pts:[4,5,6],malus:.25,vrai:'Comme au vrai Big Challenge : 45 questions en 45 minutes, et une erreur retire le quart des points de la question. La valeur exacte de chaque question est approchée.'},
- droles:{n:20,duree:45,vrai:'Comme à Drôles de maths : un QCM de 20 questions en 45 minutes. L\'oracle ne connaît pas le barème officiel : ici, 1 point par bonne réponse.'}
+ castor:{mode:'etoiles',versions:4,n:10,duree:45,vrai:'D\'après le site du Castor : 45 minutes, environ 10 questions interactives, chacune en 4 versions de difficulté croissante, seul ou à deux. Le site ne détaille pas le calcul du score : ici il est compté en étoiles.'},
+ algorea:{mode:'etoiles',vrai:'Comme sur le vrai site d\'Algoréa, tu choisis ton langage (blocs, conseillé, ou Python) et tu programmes un robot. Les dernières épreuves, elles, se font en suivant des instructions écrites en français.'},
+ alkindi:{mode:'etoiles',n:8,duree:45,vrai:'D\'après le site d\'Alkindi : au premier tour, 45 minutes sans interruption pour 8 défis, chacun en 3 versions de difficulté croissante, seul ou à deux.'},
+ kangourou:{n:24,duree:50,pts:[3,4,5],malus:.25,base:24,vrai:'D\'après le règlement du Kangourou : 24 questions à 5 choix en 50 minutes, sans calculatrice (brouillon autorisé). Tu pars avec 24 points, donc le score va de 0 à 120.'},
+ can:{n:30,duree:9,vrai:'Comme à la Course aux nombres : 30 questions en 9 minutes, sans brouillon ni calculatrice.'},
+ big:{n:45,duree:45,pts:[5,6,7],malus:.25,base:80,vrai:'D\'après le règlement du Big Challenge (format Classic) : 45 questions à 4 choix en 45 minutes ; 15 faciles à 5 points, 15 moyennes à 6, 15 difficiles à 7 ; une erreur retire le quart des points ; on part avec 80 points, pour un maximum de 350.'},
+ droles:{n:20,duree:45,vrai:'Comme à Drôles de maths : un QCM de 20 questions en 45 minutes. L\'oracle n\'a pas pu lire le barème officiel : ici, 1 point par bonne réponse.'},
+ mathador:{duree:24,vrai:'D\'après le site de Mathador : au concours, toute la classe joue, une épreuve par semaine de janvier à mai, avec 4 minutes pour un tirage (5 nombres, une cible entre 0 et 99). Ici, tu enchaînes 6 tirages à 4 minutes chacun. Au vrai concours les opérations rapportent des points ; ici, 1 point par tirage réussi.'},
+ ffjm:n=>({n:[0,8,11,14,16][n],duree:[0,90,120,180,180][n],vrai:'D\'après le site de la FFJM, comme en demi-finale pour ta catégorie : '+['','8 problèmes en 1 h 30','11 problèmes en 2 h','14 problèmes en 3 h','16 problèmes en 3 h'][n]+', sans calculatrice. Seule la réponse compte, sans rédaction ; le classement se fait d\'abord au nombre de problèmes réussis.'}),
+ msf:n=>({n:n<=2?9:n===3?10:13,duree:n<=2?50:90,vrai:'D\'après le règlement de Mathématiques sans frontières : '+(n<=2?'9 exercices en 50 minutes (épreuve Junior)':n===3?'10 exercices en 1 h 30 (classes de 3e)':'13 exercices en 1 h 30 (classes de 2de)')+'. Au vrai concours, c\'est la classe entière qui rend une seule copie, et un exercice est à rédiger en langue étrangère.'}),
+ plumier:{vrai:'D\'après le site du Plumier d\'or : 1 h 30 en classe de 4e, avec des exercices de langue notés sur 70 et une expression écrite notée sur 30. L\'oracle ne t\'entraîne que sur la première partie.'},
+ prologin:{vrai:'D\'après le site de Prologin, la qualification en ligne comporte un questionnaire et des exercices d\'algorithmique à programmer. Ici, tu t\'entraînes sur les idées, sans écrire de code.'}
 };
+const regleDe=c=>Object.assign({mode:'copie',duree:CONCOURS[c].duree},typeof REGLES[c]==='function'?REGLES[c](etat.niveau):REGLES[c]);
 const POLICES={sans:'"Segoe UI",Arial,Helvetica,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'"Cascadia Code",Consolas,"Courier New",monospace',rond:'ui-rounded,"Trebuchet MS","Segoe UI Variable Display","Segoe UI",sans-serif'};
 const CARREAUX='linear-gradient(rgba(40,90,170,.13) 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,rgba(40,90,170,.13) 1px,transparent 1px) 0 0/24px 100%';
 const LIGNES='repeating-linear-gradient(transparent 0 27px,rgba(42,75,141,.2) 27px 28px)';
@@ -1021,9 +1175,9 @@ function decorer(c){
   if(D.clair)Object.assign(S,{'--bord':'rgba(0,0,0,.16)','--or':'#b26a00','--vert':'#1e9e63','--rouge':'#d43a3a'});
   Object.keys(S).forEach(k=>b.style.setProperty(k,S[k]));
 }
-const regleDe=c=>Object.assign({mode:'copie',duree:CONCOURS[c].duree},REGLES[c]);
+
 const nb=x=>String(Math.round(x*100)/100).replace('.',',');
-const etoilesDe=it=>{const k=it.ok.lastIndexOf(true);return k<0?0:k+2};
+const etoilesDe=it=>{const k=it.ok.lastIndexOf(true);return k<0?0:k+5-it.ok.length};
 const enTete=t=>{$('titreExam').innerHTML=t+'<small>'+CONCOURS[etat.concours].nom+' '+etat.annee+' · '+NIV[etat.niveau]+'</small>'};
 function majAvance(){
   const E=exam,et=E.regle.mode==='etoiles',n=E.items.length;
@@ -1034,9 +1188,10 @@ function lancerExamen(){
   const creer=(d,niv,sel)=>{for(let t=0;t<12;t++){const r=hasard(hacher('exam'+G+'/'+sel+'/'+t)),e=GEN[d.id](r,niv,d.opt);if(C.qcm&&e.type==='num')enQCM(r,e);const k=d.id==='banque'?e.q.split('<div')[0]:e.q;if(!vu.has(k)){vu.add(k);return e}}return null};
   for(let j=0;items.length<N&&j<N*4;j++){
     const d=liste[j%liste.length];
-    if(R.mode==='etoiles'){const v=niveaux.map((n,k)=>creer(d,n,j+'v'+k));if(v.every(Boolean))items.push({d,v,ok:[false,false,false],ver:0})}
+    if(R.mode==='etoiles'){const v=(R.versions===4?[Math.max(1,nv-2),Math.max(1,nv-1),nv,Math.min(4,nv+1)]:niveaux).map((n,k)=>creer(d,n,j+'v'+k));if(v.every(Boolean))items.push({d,v,ok:v.map(()=>false),ver:0})}
     else{const palier=Math.min(2,Math.floor(3*items.length/N)),e=creer(d,R.pts?niveaux[palier]:nv,j);if(e)items.push({d,ex:e,pts:R.pts?R.pts[palier]:1,donne:null})}
   }
+  if(R.base&&items.length<N)R.base=Math.round(R.base*items.length/N);
   exam={regle:R,items,prevu:N,duree:items.length<N?Math.max(3,Math.round(R.duree*items.length/N)):R.duree,phase:'regles',cur:0,fin:0};
   clearInterval(minuteur);document.body.classList.add('examen');decorer(etat.concours);$('voile').classList.add('ouvert');
   try{if(location.hash!=='#examen')history.pushState(null,'','#examen')}catch(err){}
@@ -1047,7 +1202,7 @@ function montrerRegles(){
   enTete('Avant de commencer');$('chrono').textContent='⏱️ '+E.duree+':00';$('chrono').classList.remove('presse');$('avance').style.width='0%';
   $('exTitre').textContent='📋 Les règles de cette épreuve';$('exSous').textContent='Le chrono démarre quand tu cliques sur « Commencer ».';
   const L=['<b>'+n+' épreuves</b> en <b>'+E.duree+' minutes</b>.','Tu choisis ton épreuve dans la liste, dans l\'ordre que tu veux, et tu peux y revenir autant de fois que tu veux.'];
-  if(et)L.push('Chaque épreuve existe en <b>3 versions</b> : ★★ (la plus facile), ★★★ et ★★★★. Tu commences par celle que tu veux.','Quand tu valides, tu sais <b>tout de suite</b> si c\'est juste. Si c\'est faux, tu peux réessayer sans rien perdre.','Ton score : pour chaque épreuve, les étoiles de la version la plus difficile que tu as réussie ('+4*n+' étoiles au maximum).');
+  if(et)L.push(R.versions===4?'Chaque épreuve existe en <b>4 versions</b> de plus en plus difficiles : ★, ★★, ★★★ et ★★★★. Tu commences par celle que tu veux.':'Chaque épreuve existe en <b>3 versions</b> de plus en plus difficiles : ★★, ★★★ et ★★★★. Tu commences par celle que tu veux.','Quand tu valides, tu sais <b>tout de suite</b> si c\'est juste. Si c\'est faux, tu peux réessayer sans rien perdre.','Ton score : pour chaque épreuve, les étoiles de la version la plus difficile que tu as réussie ('+4*n+' étoiles au maximum).');
   else{
     L.push('Tu peux changer ou effacer une réponse jusqu\'à la fin. <b>Aucune correction pendant l\'épreuve</b> : tout est corrigé à la fin.');
     if(R.pts){const G=[];E.items.forEach((it,i)=>{const g=G[G.length-1];if(g&&g.p===it.pts)g.b=i+1;else G.push({a:i+1,b:i+1,p:it.pts})});
@@ -1080,12 +1235,12 @@ function aller(i){
   ex=et?it.v[it.ver]:it.ex;ex.fini=false;
   enTete('Épreuve '+(i+1)+' / '+E.items.length);majAvance();
   $('exTitre').textContent=it.d.emo+' '+it.d.titre;$('exSous').textContent=it.d.fam+(E.regle.pts?' · '+it.pts+' points':'');
-  $('exEnonce').innerHTML=(et?'<div class="versions">'+[0,1,2].map(k=>'<button data-ver="'+k+'" class="'+(k===it.ver?'actif':'')+(it.ok[k]?' ok':'')+'">'+'★'.repeat(k+2)+(it.ok[k]?' ✔':'')+'</button>').join('')+'</div>':'')+ex.q;
+  $('exEnonce').innerHTML=(et?'<div class="versions">'+it.v.map((_,k)=>'<button data-ver="'+k+'" class="'+(k===it.ver?'actif':'')+(it.ok[k]?' ok':'')+'">'+'★'.repeat(k+5-it.v.length)+(it.ok[k]?' ✔':'')+'</button>').join('')+'</div>':'')+ex.q;monterEditeur();
   $('exVerdict').className='verdict';$('exVerdict').innerHTML='';
   const nav='<span class="navEp"><button class="btn sec" id="prec" aria-label="Épreuve précédente">◀</button><button class="btn sec" id="versListe">🗂️ Épreuves</button><button class="btn sec" id="suiv" aria-label="Épreuve suivante">▶</button></span>';
   if(et&&it.ok[it.ver]){
     ex.fini=true;const b=boutonRep(ex.rep);if(b)b.classList.add('bon');
-    $('exVerdict').className='verdict ok';$('exVerdict').innerHTML='<b>✅ Version '+'★'.repeat(it.ver+2)+' réussie !</b> '+(it.ver<2?'Tente une version plus difficile pour gagner plus d\'étoiles.':'Tu as le maximum sur cette épreuve.');
+    $('exVerdict').className='verdict ok';$('exVerdict').innerHTML='<b>✅ Version '+'★'.repeat(it.ver+5-it.v.length)+' réussie !</b> '+(it.ver<it.v.length-1?'Tente une version plus difficile pour gagner plus d\'étoiles.':'Tu as le maximum sur cette épreuve.');
     $('exRep').innerHTML=nav;
   }else if(et)$('exRep').innerHTML=champ(ex)+'<button class="btn" id="valider">Valider</button>'+nav;
   else{
@@ -1098,8 +1253,8 @@ function aller(i){
 function validerVersion(){
   const it=exam.items[exam.cur];if(it.ok[it.ver])return;
   const v=lireReponse();if(v===null)return;
-  if(juger(ex,v)){it.ok[it.ver]=true;fete();aller(exam.cur)}
-  else{$('exVerdict').className='verdict ko';$('exVerdict').innerHTML='<b>❌ Ce n\'est pas la bonne réponse.</b> Tu peux réessayer, ou tenter une autre version.'}
+  if(juger(ex,v)){it.ok[it.ver]=true;fete();aller(exam.cur);animer()}
+  else{$('exVerdict').className='verdict ko';$('exVerdict').innerHTML=ex.type==='prog'?'<b>❌ '+ex.msg+'</b> Modifie ton programme et réessaie.':'<b>❌ Ce n\'est pas la bonne réponse.</b> Tu peux réessayer, ou tenter une autre version.';animer()}
 }
 function terminer(){
   const E=exam,vides=E.regle.mode==='etoiles'?E.items.filter(it=>!etoilesDe(it)).length:E.items.filter(it=>it.donne===null).length;
@@ -1110,7 +1265,7 @@ function bilan(temps){
   const lib=(e,v,defaut)=>{if(e.type!=='clic')return echapper(v);tmp.innerHTML=e.q;const b=[...tmp.querySelectorAll('[data-rep]')].find(x=>x.dataset.rep===String(v)),t=b?b.textContent.trim():'';return t?echapper(t):defaut};
   let score=0,max=0,lignes;
   if(et){max=4*n;lignes=E.items.map((it,i)=>{const s=etoilesDe(it),k=it.ok.indexOf(false);score+=s;
-    return '<li class="'+(s===4?'ok':s?'':'ko')+'"><details><summary>'+'★'.repeat(s)+'☆'.repeat(4-s)+' Épreuve '+(i+1)+' · '+it.d.emo+' '+it.d.fam+'</summary><p>Versions réussies : <b>'+(it.ok.map((o,j)=>o?'★'.repeat(j+2):'').filter(Boolean).join(', ')||'aucune')+'</b></p>'+(k<0?'':'<p>Solution de la version '+'★'.repeat(k+2)+' : '+it.v[k].expl+'</p>')+'</details></li>'})}
+    return '<li class="'+(s===4?'ok':s?'':'ko')+'"><details><summary>'+'★'.repeat(s)+'☆'.repeat(4-s)+' Épreuve '+(i+1)+' · '+it.d.emo+' '+it.d.fam+'</summary><p>Versions réussies : <b>'+(it.ok.map((o,j)=>o?'★'.repeat(j+5-it.v.length):'').filter(Boolean).join(', ')||'aucune')+'</b></p>'+(k<0?'':'<p>Solution de la version '+'★'.repeat(k+5-it.v.length)+' : '+it.v[k].expl+'</p>')+'</details></li>'})}
   else{score=R.base||0;max=score;lignes=E.items.map((it,i)=>{const vide=it.donne===null,juste=!vide&&juger(it.ex,it.donne),gain=vide?0:juste?it.pts:-it.pts*(R.malus||0);score+=gain;max+=it.pts;
     return '<li class="'+(vide?'':juste?'ok':'ko')+'"><details><summary>'+(vide?'➖':juste?'✅':'❌')+' Épreuve '+(i+1)+' · '+it.d.emo+' '+it.d.fam+(R.pts?' · '+(gain>0?'+':'')+nb(gain)+' pt':'')+'</summary><p>Ta réponse : <b>'+(vide?'aucune':lib(it.ex,it.donne,'la case choisie'))+'</b>'+(juste?'':' · Bonne réponse : <b>'+lib(it.ex,it.ex.rep,'voir l\'explication')+'</b>')+'</p><p>'+it.ex.expl+'</p></details></li>'})}
   const p=max?score/max:0;
@@ -1145,6 +1300,7 @@ $('cartes').onclick=e=>{if(e.target.dataset.ex!==undefined)ouvrir(+e.target.data
 $('cartes').onchange=e=>{const i=e.target.dataset.tombe;if(i===undefined)return;memo[cle(i)]=Object.assign(memo[cle(i)]||{},{tombe:e.target.checked});sauver();afficher()};
 $('voile').onclick=e=>{
   const E=exam,t=e.target.closest('[data-rep]');
+  const ed=e.target.closest('[data-add],[data-del],[data-pm],[data-cur],[data-lang]');if(ed&&ex&&ex.type==='prog'){editer(ed);return}
   if(t&&ex&&!ex.fini){$('exEnonce').querySelectorAll('.choisi').forEach(x=>x.classList.remove('choisi'));t.classList.add('choisi');if(E&&E.phase==='question'&&E.regle.mode!=='etoiles'){E.items[E.cur].donne=t.dataset.rep;majAvance()}return}
   const ep=e.target.closest('[data-ep]');if(ep&&E){aller(+ep.dataset.ep);return}
   const ve=e.target.closest('[data-ver]');if(ve&&E){E.items[E.cur].ver=+ve.dataset.ver;aller(E.cur);return}
@@ -1162,9 +1318,10 @@ $('voile').onclick=e=>{
   else if(id==='quitterExam2')quitterExamen(false);
   else if(id==='refaire')lancerExamen();
 };
-$('voile').oninput=e=>{if(exam&&exam.phase==='question'&&exam.regle.mode!=='etoiles'&&e.target.id==='saisie'){exam.items[exam.cur].donne=e.target.value.trim()?e.target.value:null;majAvance()}};
+$('voile').oninput=e=>{if(e.target.id==='py'&&ex&&ex.type==='prog')ex.py=e.target.value;if(exam&&exam.phase==='question'&&exam.regle.mode!=='etoiles'&&e.target.id==='saisie'){exam.items[exam.cur].donne=e.target.value.trim()?e.target.value:null;majAvance()}};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')fermer();
+  if(e.target.tagName==='TEXTAREA'){if(e.key==='Tab'){e.preventDefault();const a=e.target,d=a.selectionStart;a.value=a.value.slice(0,d)+'    '+a.value.slice(a.selectionEnd);a.selectionStart=a.selectionEnd=d+4;if(ex)ex.py=a.value}return}
   if(e.key!=='Enter'||!$('voile').classList.contains('ouvert'))return;
   if(exam){if(exam.phase==='question'&&e.target.id==='saisie')valider()}
   else if(ex&&!ex.fini)valider();
