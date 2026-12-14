@@ -203,6 +203,13 @@ body.clair .enonce [style*="ffd166"]{color:var(--mat)!important}
 body.clair .enonce [style*="34416f"]{border-color:rgba(0,0,0,.25)!important}
 body.clair .epreuves .fait{background:rgba(30,158,99,.12)}
 .nonoff{font-size:.85rem;color:var(--doux);margin:14px 0 0}
+.pas{margin:12px 0;padding-left:26px;display:grid;gap:8px}
+.pas li::marker{font-weight:800;color:var(--mat)}
+.pas ul{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
+.quest{font-weight:800;margin:12px 0 4px}
+.vcode{margin-top:12px;font-size:.9rem;color:var(--doux)}
+.vcode summary{cursor:pointer}
+.vcode pre{margin:8px 0 0}
 footer{text-align:center;color:var(--doux);font-size:.85rem;padding:0 18px 40px;max-width:900px;margin:0 auto}
 footer a{color:#d7ddf5;text-decoration:none;border-bottom:1px solid var(--bord)}
 footer a:hover{color:var(--accent);border-color:var(--accent)}
@@ -303,7 +310,7 @@ GEN.grille=function(r,niv,opt){
   g+='</div>';
   const fl=seq.map(c=>D[c][2]).join('');
   return{type:'clic',rep:x+','+y,
-    q:'Le castor 🦫 suit ce programme, une case par flèche :<br><span class="prog">'+(k>1?'Répéter '+k+' fois : ':'')+fl+'</span><br>Clique sur la case où il s\'arrête.'+g,
+    q:'Le castor 🦫 avance d\'une case par flèche, dans le sens de la flèche :<br><span class="prog">'+fl+'</span><br>'+(k>1?'Il fait toute cette suite de flèches <b>'+k+' fois de suite</b>. ':'')+'Clique sur la case où il s\'arrête.'+g,
     expl:'Il s\'arrête colonne '+(x+1)+', ligne '+(y+1)+' (en comptant depuis le coin en haut à gauche).'+(k>1?' Astuce : regarde où mène UN tour de boucle, puis refais le même déplacement '+k+' fois.':'')};
 };
 
@@ -417,22 +424,30 @@ GEN.sac=function(r,niv){
 
 GEN.programme=function(r,niv,opt){
   const c=(opt&&opt.concept)||choisir(r,niv<=1?['boucle','variable']:niv===2?['boucle','variable','condition']:['imbriquee','condition','tantque','liste','fonction']);
-  let code,rep,e;
+  const B=x=>'<b>'+x+'</b>', pas=L=>'<ol class="pas">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+  let code,rep,e,texte,question;
   if(c==='boucle'){const a=ent(r,1,9),b=ent(r,2,6),n=ent(r,3,3+niv);rep=a+b*n;
-    code='x = '+a+'\nrépéter '+n+' fois :\n    x = x + '+b+'\nafficher(x)';e='x part de '+a+' et on lui ajoute '+b+', '+n+' fois : '+a+' + '+n+' × '+b+' = '+rep+'.'}
+    texte=pas(['Au départ, la tirelire contient '+B(a)+' pièces.','Refais '+B(n+' fois')+' la même chose : ajoute '+B(b)+' pièces dans la tirelire.']);question='Combien de pièces y a-t-il dans la tirelire à la fin ?';
+    code='x = '+a+'\nrépéter '+n+' fois :\n    x = x + '+b+'\nafficher(x)';e='On part de '+a+' pièces et on en ajoute '+b+', '+n+' fois de suite : '+a+' + '+n+' × '+b+' = '+rep+'.'}
   else if(c==='variable'){const a=ent(r,2,9),b=ent(r,2,9),k=ent(r,2,4);rep=(a+b)*k-a;
-    code='a = '+a+'\nb = '+b+'\nb = a + b\nb = b * '+k+'\na = b - a\nafficher(a)';e='b vaut '+(a+b)+', puis '+(a+b)*k+' ; a vaut alors '+(a+b)*k+' − '+a+' = '+rep+'.'}
+    texte=pas(['La boîte A contient '+B(a)+' billes et la boîte B contient '+B(b)+' billes.','Compte les billes des deux boîtes ensemble : c\'est le nouveau contenu de la boîte B. La boîte A ne change pas.','Multiplie le contenu de la boîte B par '+B(k)+'.','Calcule « contenu de B moins contenu de A » : c\'est le nouveau contenu de la boîte A.']);question='Combien de billes y a-t-il dans la boîte A à la fin ?';
+    code='a = '+a+'\nb = '+b+'\nb = a + b\nb = b * '+k+'\na = b - a\nafficher(a)';e='La boîte B contient d\'abord '+a+' + '+b+' = '+(a+b)+' billes, puis '+(a+b)+' × '+k+' = '+(a+b)*k+'. La boîte A contient alors '+(a+b)*k+' − '+a+' = '+rep+' billes.'}
   else if(c==='imbriquee'){const n=ent(r,2,3+niv>5?5:3+niv-1),m=ent(r,2,5),k=ent(r,1,3),d=ent(r,0,5);rep=d+n*m*k;
-    code='c = '+d+'\nrépéter '+n+' fois :\n    répéter '+m+' fois :\n        c = c + '+k+'\nafficher(c)';e='La ligne « c = c + '+k+' » est exécutée '+n+' × '+m+' = '+n*m+' fois, donc c = '+d+' + '+n*m+' × '+k+' = '+rep+'.'}
+    texte=pas(['Le compteur affiche '+B(d)+' au départ.','Pendant '+B(n+' jours')+', chaque jour, '+B(m+' castors')+' passent devant le compteur.','À chaque passage, un castor ajoute '+B(k)+' au compteur.']);question='Quel nombre affiche le compteur à la fin ?';
+    code='c = '+d+'\nrépéter '+n+' fois :\n    répéter '+m+' fois :\n        c = c + '+k+'\nafficher(c)';e='Il y a '+n+' jours × '+m+' castors = '+n*m+' passages, et chaque passage ajoute '+k+' : '+d+' + '+n*m+' × '+k+' = '+rep+'.'}
   else if(c==='condition'){let x=ent(r,5,30);const b=choisir(r,[3,5,7]),n=ent(r,3,5),x0=x,tr=[x];for(let i=0;i<n;i++){x=x%2===0?x/2:x+b;tr.push(x)}rep=x;
-    code='x = '+x0+'\nrépéter '+n+' fois :\n    si x est pair :\n        x = x / 2\n    sinon :\n        x = x + '+b+'\nafficher(x)';e='x prend les valeurs '+tr.join(' → ')+'.'}
+    texte=pas(['Le nombre de départ est '+B(x0)+'.','Refais '+B(n+' fois')+' ceci :<ul><li>si le nombre est <b>pair</b> (il finit par 0, 2, 4, 6 ou 8), divise-le par 2 ;</li><li>sinon, ajoute-lui '+B(b)+'.</li></ul>']);question='Quel nombre obtiens-tu à la fin ?';
+    code='x = '+x0+'\nrépéter '+n+' fois :\n    si x est pair :\n        x = x / 2\n    sinon :\n        x = x + '+b+'\nafficher(x)';e='Le nombre devient, étape par étape : '+tr.join(' → ')+'.'}
   else if(c==='tantque'){const a=ent(r,1,5),m=ent(r,2,3),L=ent(r,30,150);let x=a,n=0,tr=[x];while(x<L){x*=m;n++;tr.push(x)}rep=n;
-    code='x = '+a+'\nn = 0\ntant que x < '+L+' :\n    x = x * '+m+'\n    n = n + 1\nafficher(n)';e='x prend les valeurs '+tr.join(' → ')+' : la boucle a tourné '+n+' fois avant que x atteigne '+L+'.'}
+    texte=pas(['Le nombre de départ est '+B(a)+'.','Tant que le nombre est plus petit que '+B(L)+' : multiplie-le par '+B(m)+', puis trace un bâton sur ta feuille.','Dès que le nombre vaut '+L+' ou plus, tu t\'arrêtes.']);question='Combien de bâtons as-tu tracés ?';
+    code='x = '+a+'\nn = 0\ntant que x < '+L+' :\n    x = x * '+m+'\n    n = n + 1\nafficher(n)';e='Le nombre devient : '+tr.join(' → ')+'. Il a fallu '+n+' multiplication'+(n>1?'s':'')+' pour atteindre '+L+' ou plus, donc '+n+' bâton'+(n>1?'s':'')+'.'}
   else if(c==='liste'){const t=Array.from({length:5+(niv>3)},()=>ent(r,1,12)),k=ent(r,4,8);rep=t.filter(v=>v>k).reduce((s,v)=>s+v,0);
-    code='t = ['+t.join(', ')+']\ns = 0\npour chaque v dans t :\n    si v > '+k+' :\n        s = s + v\nafficher(s)';e='On additionne seulement les valeurs plus grandes que '+k+' : '+(t.filter(v=>v>k).join(' + ')||'aucune')+' = '+rep+'.'}
+    texte='<div class="blocs">'+t.map(v=>'<span>'+v+'</span>').join('')+'</div>'+pas(['Ton total vaut '+B(0)+' au départ.','Regarde les cartes une par une, de gauche à droite.','Si le nombre de la carte est <b>plus grand que '+k+'</b>, ajoute-le à ton total. Sinon, passe à la carte suivante.']);question='Combien vaut ton total à la fin ?';
+    code='t = ['+t.join(', ')+']\ns = 0\npour chaque v dans t :\n    si v > '+k+' :\n        s = s + v\nafficher(s)';e='On additionne seulement les cartes plus grandes que '+k+' : '+(t.filter(v=>v>k).join(' + ')||'aucune')+' = '+rep+'.'}
   else{const p=ent(r,2,4),q=ent(r,1,6),u=ent(r,1,5);rep=(u*p+q)*p+q;
-    code='fonction f(a) :\n    renvoyer a * '+p+' + '+q+'\n\nafficher( f( f('+u+') ) )';e='f('+u+') = '+(u*p+q)+', puis f('+(u*p+q)+') = '+rep+'.'}
-  return{type:'num',rep:String(rep),q:'Qu\'affiche ce programme ?<pre>'+code+'</pre>',expl:'Il affiche '+rep+'. '+e};
+    texte=pas(['Une machine transforme les nombres : elle multiplie le nombre par '+B(p)+', puis elle ajoute '+B(q)+'.','Tu mets le nombre '+B(u)+' dans la machine.','Tu remets le résultat dans la machine une deuxième fois.']);question='Quel nombre sort de la machine la deuxième fois ?';
+    code='fonction f(a) :\n    renvoyer a * '+p+' + '+q+'\n\nafficher( f( f('+u+') ) )';e='Premier passage : '+u+' × '+p+' + '+q+' = '+(u*p+q)+'. Deuxième passage : '+(u*p+q)+' × '+p+' + '+q+' = '+rep+'.'}
+  return{type:'num',rep:String(rep),q:'Suis ces instructions dans l\'ordre, comme le ferait un ordinateur.'+texte+'<p class="quest">'+question+'</p><details class="vcode"><summary>Tu sais coder ? Voir les mêmes instructions écrites en programme</summary><pre>'+code+'</pre></details>',expl:'Réponse : '+rep+'. '+e};
 };
 
 
@@ -698,15 +713,15 @@ const CASTOR=[
  {id:'pile',emo:'🪵',fam:'Piles et files',p:[1,1,1,2],titres:['La pile de rondins','Le tuyau à rondins','Premier arrivé…'],txt:'Dans quel ordre les objets ressortent-ils ?'}
 ];
 const ALGOREA=[
- {id:'grille',opt:{boucle:false},emo:'➡️',fam:'Séquences d\'instructions',tour:'Tour 1',min:1,poids:3,titre:'Les ordres dans le bon ordre',txt:'Enchaîner les instructions pour amener le robot au bon endroit.'},
- {id:'grille',opt:{boucle:true},emo:'🔁',fam:'Boucles « répéter »',tour:'Tour 1',min:1,poids:3,titre:'Répéter au lieu de recopier',txt:'Repérer ce qui se répète pour écrire un programme court.'},
- {id:'programme',opt:{concept:'boucle'},emo:'➕',fam:'Boucle et compteur',tour:'Tour 1',min:1,poids:3,titre:'Le compteur qui grimpe',txt:'Une variable qui change à chaque tour de boucle.'},
- {id:'programme',opt:{concept:'variable'},emo:'📦',fam:'Variables',tour:'Tour 2',min:1,poids:3,titre:'Les boîtes à valeurs',txt:'Suivre la valeur des variables ligne par ligne.'},
- {id:'programme',opt:{concept:'condition'},emo:'🔀',fam:'Conditions si / sinon',tour:'Tour 2',min:2,poids:3,titre:'Pair ou impair ?',txt:'Le programme choisit son chemin selon un test.'},
- {id:'programme',opt:{concept:'imbriquee'},emo:'🌀',fam:'Boucles imbriquées',tour:'Tour 2',min:2,poids:2,titre:'Une boucle dans une boucle',txt:'Lignes et colonnes : multiplier les répétitions.'},
- {id:'programme',opt:{concept:'tantque'},emo:'⏳',fam:'Boucle « tant que »',tour:'Tour 3',min:3,poids:2,titre:'Jusqu\'à ce que…',txt:'Répéter sans savoir à l\'avance combien de fois.'},
- {id:'programme',opt:{concept:'liste'},emo:'📋',fam:'Listes et tableaux',tour:'Tour 3',min:3,poids:2,titre:'Parcourir la liste',txt:'Compter, additionner, chercher dans une liste.'},
- {id:'programme',opt:{concept:'fonction'},emo:'🧰',fam:'Fonctions',tour:'Tour 3',min:3,poids:1,titre:'La boîte à outils',txt:'Découper le problème en fonctions réutilisables.'}
+ {id:'grille',opt:{boucle:false},emo:'➡️',fam:'Suivre des ordres',tour:'Tour 1',min:1,poids:3,titre:'Les ordres dans le bon ordre',txt:'Suivre des flèches une par une pour trouver où arrive le castor.'},
+ {id:'grille',opt:{boucle:true},emo:'🔁',fam:'Répéter plusieurs fois',tour:'Tour 1',min:1,poids:3,titre:'Répéter au lieu de recopier',txt:'Refaire plusieurs fois la même suite de flèches.'},
+ {id:'programme',opt:{concept:'boucle'},emo:'➕',fam:'Répéter et compter',tour:'Tour 1',min:1,poids:3,titre:'La tirelire qui se remplit',txt:'Ajouter toujours la même chose, plusieurs fois de suite.'},
+ {id:'programme',opt:{concept:'variable'},emo:'📦',fam:'Les boîtes (variables)',tour:'Tour 2',min:1,poids:3,titre:'Les boîtes de billes',txt:'Suivre ce que contient chaque boîte, étape par étape.'},
+ {id:'programme',opt:{concept:'condition'},emo:'🔀',fam:'Si… sinon…',tour:'Tour 2',min:2,poids:3,titre:'Pair ou impair ?',txt:'Faire une chose ou une autre selon le nombre obtenu.'},
+ {id:'programme',opt:{concept:'imbriquee'},emo:'🌀',fam:'Répéter dans une répétition',tour:'Tour 2',min:2,poids:2,titre:'Chaque jour, chaque castor',txt:'Une chose répétée, elle-même répétée : on multiplie.'},
+ {id:'programme',opt:{concept:'tantque'},emo:'⏳',fam:'Répéter « tant que »',tour:'Tour 3',min:3,poids:2,titre:'Jusqu\'à ce que…',txt:'Continuer tant qu\'une limite n\'est pas atteinte.'},
+ {id:'programme',opt:{concept:'liste'},emo:'📋',fam:'Les listes',tour:'Tour 3',min:3,poids:2,titre:'Les cartes une par une',txt:'Regarder des nombres un par un et garder ceux qu\'il faut.'},
+ {id:'programme',opt:{concept:'fonction'},emo:'🧰',fam:'Les machines (fonctions)',tour:'Tour 3',min:3,poids:1,titre:'La machine à nombres',txt:'Une machine qui transforme un nombre, utilisée deux fois.'}
 ];
 const CONF={3:'Presque sûr',2:'Probable',1:'Possible'};
 const TEINTES={'Informatique':'#38bdf8','Maths':'#a78bfa','Codes secrets':'#34d399','Langues':'#fb7185'};
@@ -968,7 +983,7 @@ function fermer(){if(document.body.classList.contains('examen'))return;$('voile'
 /* ---------- examen : chaque concours a son propre système ---------- */
 const REGLES={
  castor:{mode:'etoiles',n:12,duree:45,vrai:'Comme au vrai Castor : 45 minutes, 12 défis interactifs, chacun en 3 versions. Le vrai concours affiche aussi un score en points ; ici il est compté en étoiles.'},
- algorea:{mode:'etoiles',vrai:'Comme sur la plateforme d\'Algoréa : des versions de plus en plus difficiles et une validation immédiate. Au vrai concours on écrit des programmes ; ici on les lit et on prévoit ce qu\'ils font.'},
+ algorea:{mode:'etoiles',vrai:'Comme sur la plateforme d\'Algoréa : des versions de plus en plus difficiles et une validation immédiate. Au vrai concours on écrit des programmes ; ici, pas besoin de savoir coder : les instructions sont écrites en français.'},
  alkindi:{mode:'etoiles',n:8,duree:45,vrai:'Comme au premier tour d\'Alkindi : 45 minutes, 8 défis sur ordinateur, sur le modèle du Castor.'},
  kangourou:{n:24,duree:50,pts:[3,4,5],malus:.25,base:24,vrai:'Comme au vrai Kangourou : 24 questions à 5 choix en 50 minutes, sans calculatrice. Tu pars avec 24 points, donc le score va de 0 à 120.'},
  can:{n:30,duree:9,vrai:'Comme à la vraie Course aux nombres : 30 questions en 9 minutes, sans brouillon ni calculatrice.'},
