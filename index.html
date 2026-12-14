@@ -139,6 +139,26 @@ table.obj td,table.obj th{padding:7px 13px;border-bottom:1px solid var(--bord);t
 svg text{fill:var(--texte);font-family:inherit}
 .chrono{font-weight:800;color:var(--or);font-variant-numeric:tabular-nums}
 
+.barreExam{display:none}
+body.examen>header,body.examen>main,body.examen>footer{display:none}
+body.examen .voile{position:static;display:block;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0 14px 70px;min-height:100vh;overflow:visible}
+body.examen .boite{margin:26px auto 0;max-width:780px;animation:monte .35s both}
+body.examen .fermer{display:none}
+body.examen .barreExam{display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center;position:sticky;top:0;z-index:3;margin:0 -14px;padding:12px 18px;background:rgba(10,14,31,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--bord)}
+.barreExam .piste{grid-column:1/-1}
+.barreExam .btn{padding:9px 16px}
+.titreExam{font-weight:800;text-align:center;font-family:ui-rounded,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+.titreExam small{display:block;color:var(--doux);font-weight:600;font-size:.82rem}
+.barreExam .chrono{font-size:1.2rem;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.45);border-radius:99px;padding:6px 14px}
+.barreExam .chrono.presse{color:var(--rouge);border-color:var(--rouge);background:rgba(255,107,107,.12)}
+.note{font-size:clamp(3rem,12vw,5rem);font-weight:900;line-height:1;margin:6px 0;background:linear-gradient(95deg,#ffe08a,#ffb547 40%,#ff6b8b);-webkit-background-clip:text;background-clip:text;color:transparent;font-family:ui-rounded,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+.recap{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.recap li{background:rgba(255,255,255,.04);border:1px solid var(--bord);border-left:5px solid var(--doux);border-radius:14px;padding:10px 14px}
+.recap li.ok{border-left-color:var(--vert)}.recap li.ko{border-left-color:var(--rouge)}
+.recap summary{cursor:pointer;font-weight:700}
+.recap p{margin:8px 0 2px;color:var(--doux);font-size:.95rem}
+.recap p b{color:var(--texte)}
+@media (max-width:620px){body.examen .barreExam{grid-template-columns:auto 1fr}.titreExam{grid-column:1/-1;grid-row:2}.barreExam .chrono{justify-self:end}}
 footer{text-align:center;color:var(--doux);font-size:.85rem;padding:0 18px 40px;max-width:900px;margin:0 auto}
 footer a{color:#d7ddf5;text-decoration:none;border-bottom:1px solid var(--bord)}
 footer a:hover{color:var(--accent);border-color:var(--accent)}
@@ -196,6 +216,7 @@ footer a:hover{color:var(--accent);border-color:var(--accent)}
 </footer>
 
 <div class="voile" id="voile">
+  <div class="barreExam" id="barreExam"><button class="btn sec" id="quitterExam">← Quitter</button><div class="titreExam" id="titreExam"></div><div class="chrono" id="chrono"></div><div class="piste"><i id="avance"></i></div></div>
   <div class="boite">
     <button class="fermer" id="fermer" aria-label="Fermer">✕</button>
     <h2 id="exTitre"></h2>
@@ -867,10 +888,12 @@ function ouvrir(i,graine){
   ex=Object.assign(GEN[d.id](r,etat.niveau,d.opt),{i,fini:false});
   if(CONCOURS[etat.concours].qcm&&ex.type==='num')enQCM(r,ex);
   $('exTitre').textContent=d.emo+' '+d.titre;
-  $('exSous').innerHTML=exam?'Examen blanc — question '+(exam.n+1)+' / '+liste.length+' — <span class="chrono" id="chrono"></span>':d.fam;
+  $('exSous').textContent=d.fam;
+  if(exam){$('titreExam').innerHTML='Question '+(exam.n+1)+' / '+liste.length+'<small>Examen blanc · '+CONCOURS[etat.concours].nom+' '+etat.annee+'</small>';$('avance').style.width=(100*exam.n/liste.length)+'%'}
   $('exEnonce').innerHTML=ex.q;
   $('exVerdict').className='verdict';$('exVerdict').innerHTML='';
-  $('exRep').innerHTML=(ex.type==='clic'?'':'<input id="saisie" autocomplete="off" placeholder="Ta réponse" '+(ex.type==='num'?'inputmode="numeric"':'')+'>')+'<button class="btn" id="valider">Valider</button>';
+  $('exRep').innerHTML=(ex.type==='clic'?'':'<input id="saisie" autocomplete="off" placeholder="Ta réponse" '+(ex.type==='num'?'inputmode="numeric"':'')+'>')+(exam?'<button class="btn" id="valider">Valider et continuer ▶</button><button class="btn sec" id="passer">Passer</button>':'<button class="btn" id="valider">Valider</button>');
+  if(exam)scrollTo(0,0);
   $('voile').classList.add('ouvert');
   if(ex.type!=='clic')$('saisie').focus();
   if(exam)tic();
@@ -881,24 +904,53 @@ function valider(){
   if(ex.type==='clic'){const c=$('exEnonce').querySelector('.choisi');if(!c)return;v=c.dataset.rep}
   else{v=$('saisie').value.trim().toUpperCase().replace(/\s+/g,'');if(!v)return;if(ex.binaire)v=v.replace(/^0+/,'')}
   const juste=ex.type==='expr'?verifExpr(v,ex):ex.type==='num'?Number(v.replace(',','.'))===Number(ex.rep):v.toUpperCase()===ex.rep.toUpperCase();
+  if(exam){const ch=ex.type==='clic'?$('exEnonce').querySelector('.choisi'):null;noter(juste,ch?ch.textContent.trim()||'case choisie':$('saisie').value.trim());return}
   ex.fini=true;if(juste)fete();
   const b=$('exEnonce').querySelector('[data-rep="'+ex.rep+'"]');if(b)b.classList.add('bon');
   $('exVerdict').className='verdict '+(juste?'ok':'ko');
   $('exVerdict').innerHTML='<b>'+(juste?'✅ Bravo !':'❌ Pas tout à fait.')+'</b> '+ex.expl;
-  if(exam){exam.score+=juste?1:0;exam.n++;
-    $('exRep').innerHTML='<button class="btn" id="suivant">'+(exam.n<liste.length?'Question suivante ▶':'Voir mon résultat')+'</button>'}
-  else{if(juste){memo[cle(ex.i)]=Object.assign(memo[cle(ex.i)]||{},{ok:true});sauver();afficher()}
+  {if(juste){memo[cle(ex.i)]=Object.assign(memo[cle(ex.i)]||{},{ok:true});sauver();afficher()}
     $('exRep').innerHTML='<button class="btn" id="autre">🎲 Un autre exemple</button><button class="btn sec" id="quitter">Retour aux prédictions</button>'}
 }
-function fermer(){$('voile').classList.remove('ouvert');ex=null;if(exam){clearInterval(minuteur);exam=null}}
-function tic(){if(!exam||!$('chrono'))return;const s=Math.max(0,Math.round((exam.fin-Date.now())/1000));$('chrono').textContent='⏱️ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s<=0)bilan(true)}
-function bilan(temps){
-  clearInterval(minuteur);const e=exam;exam=null;ex=null;const t=liste.length,p=e.score/t;
-  $('exTitre').textContent='🏁 Résultat de l\'examen blanc';$('exSous').textContent=temps?'Temps écoulé !':'Terminé avant la fin du temps';
-  $('exEnonce').innerHTML='<p style="font-size:2rem;margin:10px 0"><b>'+e.score+' / '+t+'</b></p><p>'+(p>=.8?'🏆 Excellent ! L\'oracle te voit très bien classé.':p>=.5?'👍 Bien joué. Retravaille les types de défis ratés.':'💪 Continue l\'entraînement, défi par défi : ça vient vite.')+'</p>';
-  $('exRep').innerHTML='<button class="btn" id="quitter">Retour aux prédictions</button>';$('exVerdict').className='verdict';
+function fermer(){if(document.body.classList.contains('examen'))return;$('voile').classList.remove('ouvert');ex=null}
+function tic(){
+  if(!exam)return;const s=Math.max(0,Math.round((exam.fin-Date.now())/1000));
+  $('chrono').textContent='⏱️ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('chrono').classList.toggle('presse',s<60);
+  if(s<=0)bilan(true);
 }
-function lancerExamen(){exam={n:0,score:0,fin:Date.now()+CONCOURS[etat.concours].duree*60000,graine:Date.now()};clearInterval(minuteur);minuteur=setInterval(tic,1000);ouvrir(0,'exam'+exam.graine+'/0/'+etat.niveau)}
+function noter(juste,donne){
+  const b=$('exEnonce').querySelector('[data-rep="'+ex.rep+'"]');
+  exam.rep.push({d:liste[ex.i],juste,donne,bonne:b?b.textContent.trim():ex.type==='clic'?'':ex.rep,expl:ex.expl});
+  if(juste)exam.score++;exam.n++;
+  if(exam.n<liste.length)ouvrir(exam.n,'exam'+exam.graine+'/'+exam.n+'/'+etat.niveau);else bilan(false);
+}
+function bilan(temps){
+  clearInterval(minuteur);const e=exam;exam=null;ex=null;const t=liste.length,p=e.score/t,duree=Math.round((Date.now()-e.debut)/1000);
+  $('titreExam').innerHTML='Résultat<small>Examen blanc · '+CONCOURS[etat.concours].nom+' '+etat.annee+'</small>';$('avance').style.width='100%';
+  $('chrono').textContent=temps?'⏱️ 0:00':'✔ '+Math.floor(duree/60)+' min '+String(duree%60).padStart(2,'0')+' s';$('chrono').classList.remove('presse');
+  $('exTitre').textContent='🏁 Ton résultat';$('exSous').textContent=temps?'Temps écoulé : l\'examen s\'est arrêté tout seul.':'Terminé avant la fin du temps, bravo.';
+  $('exEnonce').innerHTML='<div class="note">'+e.score+' / '+t+'</div><p>'+(p>=.8?'🏆 Excellent ! L\'oracle te voit très bien classé.':p>=.5?'👍 Bien joué. Retravaille les types de défis ratés ci-dessous.':'💪 Continue l\'entraînement, défi par défi : ça vient vite.')+'</p>'
+    +(e.rep.length<t?'<p>'+(t-e.rep.length)+' question'+(t-e.rep.length>1?'s':'')+' non traitée'+(t-e.rep.length>1?'s':'')+' faute de temps.</p>':'')
+    +'<ul class="recap">'+e.rep.map((x,i)=>'<li class="'+(x.donne===null?'':x.juste?'ok':'ko')+'"><details><summary>'+(x.donne===null?'➖':x.juste?'✅':'❌')+' Question '+(i+1)+' · '+x.d.emo+' '+x.d.fam+'</summary><p>Ta réponse : <b>'+(x.donne===null?'passée':echapper(x.donne))+'</b>'+(x.bonne&&!x.juste?' · Bonne réponse : <b>'+x.bonne+'</b>':'')+'</p><p>'+x.expl+'</p></details></li>').join('')+'</ul>';
+  $('exRep').innerHTML='<button class="btn" id="refaire">🔁 Refaire un examen</button><button class="btn sec" id="quitterExam2">Retour aux prédictions</button>';$('exVerdict').className='verdict';
+  if(p>=.5)fete();scrollTo(0,0);
+}
+const echapper=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function lancerExamen(){
+  exam={n:0,score:0,rep:[],debut:Date.now(),fin:Date.now()+CONCOURS[etat.concours].duree*60000,graine:Date.now()};
+  clearInterval(minuteur);minuteur=setInterval(tic,1000);
+  document.body.classList.add('examen');
+  try{if(location.hash!=='#examen')history.pushState(null,'','#examen')}catch(err){}
+  ouvrir(0,'exam'+exam.graine+'/0/'+etat.niveau);tic();
+}
+function quitterExamen(demander){
+  if(demander&&exam&&exam.n>0&&!confirm('Quitter l\'examen ? Tes réponses seront perdues.'))return;
+  clearInterval(minuteur);exam=null;ex=null;document.body.classList.remove('examen');$('voile').classList.remove('ouvert');
+  try{if(location.hash==='#examen')history.replaceState(null,'',location.pathname+location.search)}catch(err){}
+  afficher();scrollTo(0,$('contenu').offsetTop-10);
+}
+addEventListener('popstate',()=>{if(document.body.classList.contains('examen')&&location.hash!=='#examen')quitterExamen(false)});
+try{if(location.hash==='#examen')history.replaceState(null,'',location.pathname+location.search)}catch(err){}
 
 function fete(){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -920,7 +972,10 @@ $('voile').onclick=e=>{
   if(id==='valider')valider();
   else if(id==='autre')ouvrir(ex.i);
   else if(id==='quitter')fermer();
-  else if(id==='suivant'){if(exam.n<liste.length)ouvrir(exam.n,'exam'+exam.graine+'/'+exam.n+'/'+etat.niveau);else bilan(false)}
+  else if(id==='passer'&&exam&&ex)noter(false,null);
+  else if(id==='quitterExam')quitterExamen(true);
+  else if(id==='quitterExam2')quitterExamen(false);
+  else if(id==='refaire')lancerExamen();
 };
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&ex&&!ex.fini&&$('voile').classList.contains('ouvert'))valider();if(e.key==='Escape')fermer()});
 afficher();
