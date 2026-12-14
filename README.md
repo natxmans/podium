@@ -10,3 +10,7 @@ Site d'entraînement non officiel : chaque année, Podium prédit les types d'é
 Le site liste aussi les concours qu'on ne peut pas prédire (projets, rédactions, oraux).
 
 En ligne : https://natxmans.github.io/podium/
+
+## Examen blanc
+
+Une page à part où l'on choisit son épreuve dans une liste, avec le système de chaque concours : versions à étoiles et validation immédiate pour Castor, Algoréa et Alkindi ; barème avec points retirés pour le Kangourou et le Big Challenge ; 30 questions en 9 minutes pour la Course aux nombres ; correction complète à la fin.

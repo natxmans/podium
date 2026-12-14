@@ -159,6 +159,23 @@ body.examen .barreExam{display:grid;grid-template-columns:auto 1fr auto;gap:10px
 .recap p{margin:8px 0 2px;color:var(--doux);font-size:.95rem}
 .recap p b{color:var(--texte)}
 @media (max-width:620px){body.examen .barreExam{grid-template-columns:auto 1fr}.titreExam{grid-column:1/-1;grid-row:2}.barreExam .chrono{justify-self:end}}
+.regles{margin:8px 0 0;padding-left:20px;display:grid;gap:10px;line-height:1.5}
+.epreuves{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
+.epreuves button{display:grid;gap:4px;justify-items:start;text-align:left;padding:12px 14px;border-radius:16px;border:2px solid var(--bord);background:rgba(0,0,0,.25);color:var(--texte);cursor:pointer;font:inherit;transition:border-color .12s,transform .12s}
+.epreuves button:hover{border-color:var(--mat);transform:translateY(-2px)}
+.epreuves .n{font-size:.78rem;color:var(--doux);font-weight:700}
+.epreuves .e{font-size:1.5rem}
+.epreuves b{font-size:.95rem;line-height:1.25}
+.epreuves small{color:var(--doux);font-weight:700;letter-spacing:.04em}
+.epreuves small i{font-style:normal;color:var(--doux);opacity:.3}
+.epreuves .encours{border-color:rgba(255,209,102,.6)}.epreuves .encours small{color:var(--or)}
+.epreuves .fait{border-color:var(--vert);background:rgba(61,220,151,.1)}.epreuves .fait small{color:var(--vert)}
+.versions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.versions button{padding:8px 14px;border-radius:99px;border:2px solid var(--bord);background:rgba(0,0,0,.25);color:var(--or);cursor:pointer;font:inherit;font-weight:800}
+.versions .actif{border-color:var(--or);background:rgba(255,209,102,.15)}
+.versions .ok{color:var(--vert)}
+.navEp{display:inline-flex;gap:8px;margin-left:auto}
+.navEp .btn{padding:10px 14px}
 footer{text-align:center;color:var(--doux);font-size:.85rem;padding:0 18px 40px;max-width:900px;margin:0 auto}
 footer a{color:#d7ddf5;text-decoration:none;border-bottom:1px solid var(--bord)}
 footer a:hover{color:var(--accent);border-color:var(--accent)}
@@ -870,7 +887,7 @@ function afficher(){
   $('onglets').innerHTML=MATIERES.map(m=>{const L=m[1].filter(ouvert);return L.length?'<div class="rang" style="--mat:'+TEINTES[m[0]]+'"><small>'+m[0]+'</small>'+L.map(c=>'<button data-c="'+c+'"'+(c===etat.concours?' class="actif"':'')+'>'+CONCOURS[c].emo+' '+CONCOURS[c].nom+'</button>').join('')+'</div>':''}).join('');
   $('annuaire').innerHTML='<h2>📚 Les autres concours pour ton niveau</h2><p>Pour ceux-ci, l\'oracle ne peut rien prédire : ce sont des projets, des rédactions, des oraux ou des concours qui changent selon l\'académie. Demande à tes professeurs lesquels existent dans ton établissement.</p><ul>'+ANNUAIRE.filter(x=>x[1].includes(etat.niveau)).map(x=>'<li><b>'+x[0]+'</b> : '+x[2]+'</li>').join('')+'</ul>';
   document.body.style.setProperty('--mat',TEINTES[MATIERES.find(m=>m[1].includes(etat.concours))[0]]);
-  $('examen').textContent='⏱️ Examen blanc ('+CONCOURS[etat.concours].duree+' min)';
+  $('examen').textContent='⏱️ Examen blanc ('+regleDe(etat.concours).duree+' min)';
   $('an').textContent=etat.annee;$('info').innerHTML=infos();
   liste=predire(etat.concours,etat.annee,etat.niveau);
   const ecran=etat.concours+etat.annee+'n'+etat.niveau;$('cartes').classList.toggle('anim',ecran!==dernierEcran);dernierEcran=ecran;
@@ -883,68 +900,156 @@ function afficher(){
 
 /* ---------- exercice ---------- */
 let ex=null, tentative=0, exam=null, minuteur=null;
-function ouvrir(i,graine){
-  const d=liste[i], r=hasard(hacher(graine||(cle(i)+'/'+etat.niveau+'/'+(tentative++)+'/'+Date.now())));
+const champ=e=>e.type==='clic'?'':'<input id="saisie" autocomplete="off" placeholder="Ta réponse" '+(e.type==='num'?'inputmode="numeric"':'')+'>';
+const echapper=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function juger(e,brut){
+  if(brut===null||brut===undefined||!String(brut).trim())return false;
+  let v=String(brut).trim().toUpperCase().replace(/\s+/g,'');
+  if(e.type!=='clic'&&e.binaire)v=v.replace(/^0+/,'');
+  return e.type==='expr'?verifExpr(v,e):e.type==='num'?Number(v.replace(',','.'))===Number(e.rep):v===String(e.rep).toUpperCase().replace(/\s+/g,'');
+}
+function lireReponse(){
+  if(ex.type==='clic'){const c=$('exEnonce').querySelector('.choisi');return c?c.dataset.rep:null}
+  const v=$('saisie').value;return v.trim()?v:null;
+}
+const boutonRep=v=>[...$('exEnonce').querySelectorAll('[data-rep]')].find(b=>b.dataset.rep===String(v));
+function ouvrir(i){
+  const d=liste[i], r=hasard(hacher(cle(i)+'/'+etat.niveau+'/'+(tentative++)+'/'+Date.now()));
   ex=Object.assign(GEN[d.id](r,etat.niveau,d.opt),{i,fini:false});
   if(CONCOURS[etat.concours].qcm&&ex.type==='num')enQCM(r,ex);
-  $('exTitre').textContent=d.emo+' '+d.titre;
-  $('exSous').textContent=d.fam;
-  if(exam){$('titreExam').innerHTML='Question '+(exam.n+1)+' / '+liste.length+'<small>Examen blanc · '+CONCOURS[etat.concours].nom+' '+etat.annee+'</small>';$('avance').style.width=(100*exam.n/liste.length)+'%'}
+  $('exTitre').textContent=d.emo+' '+d.titre;$('exSous').textContent=d.fam;
   $('exEnonce').innerHTML=ex.q;
   $('exVerdict').className='verdict';$('exVerdict').innerHTML='';
-  $('exRep').innerHTML=(ex.type==='clic'?'':'<input id="saisie" autocomplete="off" placeholder="Ta réponse" '+(ex.type==='num'?'inputmode="numeric"':'')+'>')+(exam?'<button class="btn" id="valider">Valider et continuer ▶</button><button class="btn sec" id="passer">Passer</button>':'<button class="btn" id="valider">Valider</button>');
-  if(exam)scrollTo(0,0);
+  $('exRep').innerHTML=champ(ex)+'<button class="btn" id="valider">Valider</button>';
   $('voile').classList.add('ouvert');
   if(ex.type!=='clic')$('saisie').focus();
-  if(exam)tic();
 }
 function valider(){
+  if(exam){if(exam.phase==='question'){if(exam.regle.mode==='etoiles')validerVersion();else aller(exam.cur+1)}return}
   if(!ex||ex.fini)return;
-  let v;
-  if(ex.type==='clic'){const c=$('exEnonce').querySelector('.choisi');if(!c)return;v=c.dataset.rep}
-  else{v=$('saisie').value.trim().toUpperCase().replace(/\s+/g,'');if(!v)return;if(ex.binaire)v=v.replace(/^0+/,'')}
-  const juste=ex.type==='expr'?verifExpr(v,ex):ex.type==='num'?Number(v.replace(',','.'))===Number(ex.rep):v.toUpperCase()===ex.rep.toUpperCase();
-  if(exam){const ch=ex.type==='clic'?$('exEnonce').querySelector('.choisi'):null;noter(juste,ch?ch.textContent.trim()||'case choisie':$('saisie').value.trim());return}
+  const v=lireReponse();if(v===null)return;
+  const juste=juger(ex,v);
   ex.fini=true;if(juste)fete();
-  const b=$('exEnonce').querySelector('[data-rep="'+ex.rep+'"]');if(b)b.classList.add('bon');
+  const b=boutonRep(ex.rep);if(b)b.classList.add('bon');
   $('exVerdict').className='verdict '+(juste?'ok':'ko');
   $('exVerdict').innerHTML='<b>'+(juste?'✅ Bravo !':'❌ Pas tout à fait.')+'</b> '+ex.expl;
-  {if(juste){memo[cle(ex.i)]=Object.assign(memo[cle(ex.i)]||{},{ok:true});sauver();afficher()}
-    $('exRep').innerHTML='<button class="btn" id="autre">🎲 Un autre exemple</button><button class="btn sec" id="quitter">Retour aux prédictions</button>'}
+  if(juste){memo[cle(ex.i)]=Object.assign(memo[cle(ex.i)]||{},{ok:true});sauver();afficher()}
+  $('exRep').innerHTML='<button class="btn" id="autre">🎲 Un autre exemple</button><button class="btn sec" id="quitter">Retour aux prédictions</button>';
 }
 function fermer(){if(document.body.classList.contains('examen'))return;$('voile').classList.remove('ouvert');ex=null}
+
+/* ---------- examen : chaque concours a son propre système ---------- */
+const REGLES={
+ castor:{mode:'etoiles',n:12,duree:45,vrai:'Comme au vrai Castor : 45 minutes, 12 défis interactifs, chacun en 3 versions. Le vrai concours affiche aussi un score en points ; ici il est compté en étoiles.'},
+ algorea:{mode:'etoiles',vrai:'Comme sur la plateforme d\'Algoréa : des versions de plus en plus difficiles et une validation immédiate. Au vrai concours on écrit des programmes ; ici on les lit et on prévoit ce qu\'ils font.'},
+ alkindi:{mode:'etoiles',n:8,duree:45,vrai:'Comme au premier tour d\'Alkindi : 45 minutes, 8 défis sur ordinateur, sur le modèle du Castor.'},
+ kangourou:{n:24,duree:50,pts:[3,4,5],malus:.25,base:24,vrai:'Comme au vrai Kangourou : 24 questions à 5 choix en 50 minutes, sans calculatrice. Tu pars avec 24 points, donc le score va de 0 à 120.'},
+ can:{n:30,duree:9,vrai:'Comme à la vraie Course aux nombres : 30 questions en 9 minutes, sans brouillon ni calculatrice.'},
+ big:{n:45,duree:45,pts:[4,5,6],malus:.25,vrai:'Comme au vrai Big Challenge : 45 questions en 45 minutes, et une erreur retire le quart des points de la question. La valeur exacte de chaque question est approchée.'},
+ droles:{n:20,duree:45,vrai:'Comme à Drôles de maths : un QCM de 20 questions en 45 minutes. L\'oracle ne connaît pas le barème officiel : ici, 1 point par bonne réponse.'}
+};
+const regleDe=c=>Object.assign({mode:'copie',duree:CONCOURS[c].duree},REGLES[c]);
+const nb=x=>String(Math.round(x*100)/100).replace('.',',');
+const etoilesDe=it=>{const k=it.ok.lastIndexOf(true);return k<0?0:k+2};
+const enTete=t=>{$('titreExam').innerHTML=t+'<small>'+CONCOURS[etat.concours].nom+' '+etat.annee+' · '+NIV[etat.niveau]+'</small>'};
+function majAvance(){
+  const E=exam,et=E.regle.mode==='etoiles',n=E.items.length;
+  $('avance').style.width=(100*(et?E.items.reduce((s,it)=>s+etoilesDe(it),0)/(4*n):E.items.filter(it=>it.donne!==null).length/n))+'%';
+}
+function lancerExamen(){
+  const R=regleDe(etat.concours),C=CONCOURS[etat.concours],G=Date.now(),nv=etat.niveau,vu=new Set(),items=[],N=R.n||liste.length,niveaux=[Math.max(1,nv-1),nv,Math.min(4,nv+1)];
+  const creer=(d,niv,sel)=>{for(let t=0;t<12;t++){const r=hasard(hacher('exam'+G+'/'+sel+'/'+t)),e=GEN[d.id](r,niv,d.opt);if(C.qcm&&e.type==='num')enQCM(r,e);const k=d.id==='banque'?e.q.split('<div')[0]:e.q;if(!vu.has(k)){vu.add(k);return e}}return null};
+  for(let j=0;items.length<N&&j<N*4;j++){
+    const d=liste[j%liste.length];
+    if(R.mode==='etoiles'){const v=niveaux.map((n,k)=>creer(d,n,j+'v'+k));if(v.every(Boolean))items.push({d,v,ok:[false,false,false],ver:0})}
+    else{const palier=Math.min(2,Math.floor(3*items.length/N)),e=creer(d,R.pts?niveaux[palier]:nv,j);if(e)items.push({d,ex:e,pts:R.pts?R.pts[palier]:1,donne:null})}
+  }
+  exam={regle:R,items,prevu:N,duree:items.length<N?Math.max(3,Math.round(R.duree*items.length/N)):R.duree,phase:'regles',cur:0,fin:0};
+  clearInterval(minuteur);document.body.classList.add('examen');$('voile').classList.add('ouvert');
+  try{if(location.hash!=='#examen')history.pushState(null,'','#examen')}catch(err){}
+  montrerRegles();
+}
+function montrerRegles(){
+  const E=exam,R=E.regle,n=E.items.length,et=R.mode==='etoiles';ex=null;
+  enTete('Avant de commencer');$('chrono').textContent='⏱️ '+E.duree+':00';$('chrono').classList.remove('presse');$('avance').style.width='0%';
+  $('exTitre').textContent='📋 Les règles de cette épreuve';$('exSous').textContent='Le chrono démarre quand tu cliques sur « Commencer ».';
+  const L=['<b>'+n+' épreuves</b> en <b>'+E.duree+' minutes</b>.','Tu choisis ton épreuve dans la liste, dans l\'ordre que tu veux, et tu peux y revenir autant de fois que tu veux.'];
+  if(et)L.push('Chaque épreuve existe en <b>3 versions</b> : ★★ (la plus facile), ★★★ et ★★★★. Tu commences par celle que tu veux.','Quand tu valides, tu sais <b>tout de suite</b> si c\'est juste. Si c\'est faux, tu peux réessayer sans rien perdre.','Ton score : pour chaque épreuve, les étoiles de la version la plus difficile que tu as réussie ('+4*n+' étoiles au maximum).');
+  else{
+    L.push('Tu peux changer ou effacer une réponse jusqu\'à la fin. <b>Aucune correction pendant l\'épreuve</b> : tout est corrigé à la fin.');
+    if(R.pts){const G=[];E.items.forEach((it,i)=>{const g=G[G.length-1];if(g&&g.p===it.pts)g.b=i+1;else G.push({a:i+1,b:i+1,p:it.pts})});
+      L.push('Barème : '+G.map(g=>'questions '+g.a+' à '+g.b+' = <b>'+g.p+' points</b>').join(', ')+'.'+(R.malus?' Une réponse fausse <b>retire le quart</b> des points de la question ; ne pas répondre ne retire rien.':''))}
+    else L.push('Barème : 1 point par bonne réponse, aucun point retiré.');
+  }
+  L.push(R.vrai||'Pour ce concours, l\'oracle garde sa propre durée et son nombre d\'épreuves : le vrai se passe sur papier, par classe ou en équipe, avec des réponses rédigées qu\'il ne peut pas corriger.');
+  if(n<E.prevu)L.push('Le vrai concours compte '+E.prevu+' questions : l\'oracle n\'en a que '+n+' différentes pour ce niveau, alors la durée est réduite en proportion.');
+  $('exEnonce').innerHTML='<ul class="regles">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  $('exRep').innerHTML='<button class="btn" id="commencer">▶ Commencer</button>';$('exVerdict').className='verdict';scrollTo(0,0);
+}
+function commencer(){exam.debut=Date.now();exam.fin=exam.debut+exam.duree*60000;clearInterval(minuteur);minuteur=setInterval(tic,1000);montrerListe();tic()}
 function tic(){
-  if(!exam)return;const s=Math.max(0,Math.round((exam.fin-Date.now())/1000));
+  if(!exam||!exam.fin||exam.phase==='bilan')return;const s=Math.max(0,Math.round((exam.fin-Date.now())/1000));
   $('chrono').textContent='⏱️ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('chrono').classList.toggle('presse',s<60);
   if(s<=0)bilan(true);
 }
-function noter(juste,donne){
-  const b=$('exEnonce').querySelector('[data-rep="'+ex.rep+'"]');
-  exam.rep.push({d:liste[ex.i],juste,donne,bonne:b?b.textContent.trim():ex.type==='clic'?'':ex.rep,expl:ex.expl});
-  if(juste)exam.score++;exam.n++;
-  if(exam.n<liste.length)ouvrir(exam.n,'exam'+exam.graine+'/'+exam.n+'/'+etat.niveau);else bilan(false);
+function montrerListe(){
+  const E=exam,et=E.regle.mode==='etoiles',n=E.items.length;E.phase='liste';ex=null;
+  enTete('Liste des épreuves');majAvance();
+  $('exTitre').textContent='🗂️ Choisis ton épreuve';
+  $('exSous').textContent=et?'Score : '+E.items.reduce((s,it)=>s+etoilesDe(it),0)+' ★ sur '+4*n:'Réponses données : '+E.items.filter(it=>it.donne!==null).length+' / '+n;
+  $('exEnonce').innerHTML='<div class="epreuves">'+E.items.map((it,i)=>{const s=et?etoilesDe(it):0,fait=et?s===4:it.donne!==null;
+    return '<button data-ep="'+i+'" class="'+(fait?'fait':s?'encours':'')+'"><span class="n">Épreuve '+(i+1)+(E.regle.pts?' · '+it.pts+' pts':'')+'</span><span class="e">'+it.d.emo+'</span><b>'+it.d.fam+'</b><small>'+(et?'★'.repeat(s)+'<i>'+'★'.repeat(4-s)+'</i>':fait?'✔ Répondu':'À faire')+'</small></button>'}).join('')+'</div>';
+  $('exRep').innerHTML='<button class="btn" id="terminer">🏁 Terminer et voir mon résultat</button>';$('exVerdict').className='verdict';scrollTo(0,0);
+}
+function aller(i){
+  const E=exam;if(i<0||i>=E.items.length){montrerListe();return}
+  const it=E.items[i],et=E.regle.mode==='etoiles';E.phase='question';E.cur=i;
+  ex=et?it.v[it.ver]:it.ex;ex.fini=false;
+  enTete('Épreuve '+(i+1)+' / '+E.items.length);majAvance();
+  $('exTitre').textContent=it.d.emo+' '+it.d.titre;$('exSous').textContent=it.d.fam+(E.regle.pts?' · '+it.pts+' points':'');
+  $('exEnonce').innerHTML=(et?'<div class="versions">'+[0,1,2].map(k=>'<button data-ver="'+k+'" class="'+(k===it.ver?'actif':'')+(it.ok[k]?' ok':'')+'">'+'★'.repeat(k+2)+(it.ok[k]?' ✔':'')+'</button>').join('')+'</div>':'')+ex.q;
+  $('exVerdict').className='verdict';$('exVerdict').innerHTML='';
+  const nav='<span class="navEp"><button class="btn sec" id="prec" aria-label="Épreuve précédente">◀</button><button class="btn sec" id="versListe">🗂️ Épreuves</button><button class="btn sec" id="suiv" aria-label="Épreuve suivante">▶</button></span>';
+  if(et&&it.ok[it.ver]){
+    ex.fini=true;const b=boutonRep(ex.rep);if(b)b.classList.add('bon');
+    $('exVerdict').className='verdict ok';$('exVerdict').innerHTML='<b>✅ Version '+'★'.repeat(it.ver+2)+' réussie !</b> '+(it.ver<2?'Tente une version plus difficile pour gagner plus d\'étoiles.':'Tu as le maximum sur cette épreuve.');
+    $('exRep').innerHTML=nav;
+  }else if(et)$('exRep').innerHTML=champ(ex)+'<button class="btn" id="valider">Valider</button>'+nav;
+  else{
+    $('exRep').innerHTML=champ(ex)+'<button class="btn sec" id="effacer">Effacer ma réponse</button>'+nav;
+    if(it.donne!==null){if(ex.type==='clic'){const b=boutonRep(it.donne);if(b)b.classList.add('choisi')}else $('saisie').value=it.donne}
+  }
+  if(ex.type!=='clic'&&$('saisie'))$('saisie').focus();
+  scrollTo(0,0);
+}
+function validerVersion(){
+  const it=exam.items[exam.cur];if(it.ok[it.ver])return;
+  const v=lireReponse();if(v===null)return;
+  if(juger(ex,v)){it.ok[it.ver]=true;fete();aller(exam.cur)}
+  else{$('exVerdict').className='verdict ko';$('exVerdict').innerHTML='<b>❌ Ce n\'est pas la bonne réponse.</b> Tu peux réessayer, ou tenter une autre version.'}
+}
+function terminer(){
+  const E=exam,vides=E.regle.mode==='etoiles'?E.items.filter(it=>!etoilesDe(it)).length:E.items.filter(it=>it.donne===null).length;
+  if(confirm('Terminer l\'épreuve maintenant ?'+(vides?' Il reste '+vides+' épreuve'+(vides>1?'s':'')+' sans réponse.':'')))bilan(false);
 }
 function bilan(temps){
-  clearInterval(minuteur);const e=exam;exam=null;ex=null;const t=liste.length,p=e.score/t,duree=Math.round((Date.now()-e.debut)/1000);
-  $('titreExam').innerHTML='Résultat<small>Examen blanc · '+CONCOURS[etat.concours].nom+' '+etat.annee+'</small>';$('avance').style.width='100%';
+  clearInterval(minuteur);const E=exam,R=E.regle,et=R.mode==='etoiles',n=E.items.length,duree=Math.round((Date.now()-E.debut)/1000),tmp=document.createElement('div');E.phase='bilan';ex=null;
+  const lib=(e,v,defaut)=>{if(e.type!=='clic')return echapper(v);tmp.innerHTML=e.q;const b=[...tmp.querySelectorAll('[data-rep]')].find(x=>x.dataset.rep===String(v)),t=b?b.textContent.trim():'';return t?echapper(t):defaut};
+  let score=0,max=0,lignes;
+  if(et){max=4*n;lignes=E.items.map((it,i)=>{const s=etoilesDe(it),k=it.ok.indexOf(false);score+=s;
+    return '<li class="'+(s===4?'ok':s?'':'ko')+'"><details><summary>'+'★'.repeat(s)+'☆'.repeat(4-s)+' Épreuve '+(i+1)+' · '+it.d.emo+' '+it.d.fam+'</summary><p>Versions réussies : <b>'+(it.ok.map((o,j)=>o?'★'.repeat(j+2):'').filter(Boolean).join(', ')||'aucune')+'</b></p>'+(k<0?'':'<p>Solution de la version '+'★'.repeat(k+2)+' : '+it.v[k].expl+'</p>')+'</details></li>'})}
+  else{score=R.base||0;max=score;lignes=E.items.map((it,i)=>{const vide=it.donne===null,juste=!vide&&juger(it.ex,it.donne),gain=vide?0:juste?it.pts:-it.pts*(R.malus||0);score+=gain;max+=it.pts;
+    return '<li class="'+(vide?'':juste?'ok':'ko')+'"><details><summary>'+(vide?'➖':juste?'✅':'❌')+' Épreuve '+(i+1)+' · '+it.d.emo+' '+it.d.fam+(R.pts?' · '+(gain>0?'+':'')+nb(gain)+' pt':'')+'</summary><p>Ta réponse : <b>'+(vide?'aucune':lib(it.ex,it.donne,'la case choisie'))+'</b>'+(juste?'':' · Bonne réponse : <b>'+lib(it.ex,it.ex.rep,'voir l\'explication')+'</b>')+'</p><p>'+it.ex.expl+'</p></details></li>'})}
+  const p=max?score/max:0;
+  enTete('Résultat');$('avance').style.width='100%';
   $('chrono').textContent=temps?'⏱️ 0:00':'✔ '+Math.floor(duree/60)+' min '+String(duree%60).padStart(2,'0')+' s';$('chrono').classList.remove('presse');
-  $('exTitre').textContent='🏁 Ton résultat';$('exSous').textContent=temps?'Temps écoulé : l\'examen s\'est arrêté tout seul.':'Terminé avant la fin du temps, bravo.';
-  $('exEnonce').innerHTML='<div class="note">'+e.score+' / '+t+'</div><p>'+(p>=.8?'🏆 Excellent ! L\'oracle te voit très bien classé.':p>=.5?'👍 Bien joué. Retravaille les types de défis ratés ci-dessous.':'💪 Continue l\'entraînement, défi par défi : ça vient vite.')+'</p>'
-    +(e.rep.length<t?'<p>'+(t-e.rep.length)+' question'+(t-e.rep.length>1?'s':'')+' non traitée'+(t-e.rep.length>1?'s':'')+' faute de temps.</p>':'')
-    +'<ul class="recap">'+e.rep.map((x,i)=>'<li class="'+(x.donne===null?'':x.juste?'ok':'ko')+'"><details><summary>'+(x.donne===null?'➖':x.juste?'✅':'❌')+' Question '+(i+1)+' · '+x.d.emo+' '+x.d.fam+'</summary><p>Ta réponse : <b>'+(x.donne===null?'passée':echapper(x.donne))+'</b>'+(x.bonne&&!x.juste?' · Bonne réponse : <b>'+x.bonne+'</b>':'')+'</p><p>'+x.expl+'</p></details></li>').join('')+'</ul>';
+  $('exTitre').textContent='🏁 Ton résultat';$('exSous').textContent=temps?'Temps écoulé : l\'épreuve s\'est arrêtée toute seule.':'Terminé avant la fin du temps.';
+  $('exEnonce').innerHTML='<div class="note">'+nb(score)+' / '+nb(max)+(et?' ★':'')+'</div><p>'+(p>=.8?'🏆 Excellent ! L\'oracle te voit très bien classé.':p>=.5?'👍 Bien joué. Retravaille les épreuves ratées ci-dessous.':'💪 Continue l\'entraînement, épreuve par épreuve : ça vient vite.')+'</p><ul class="recap">'+lignes.join('')+'</ul>';
   $('exRep').innerHTML='<button class="btn" id="refaire">🔁 Refaire un examen</button><button class="btn sec" id="quitterExam2">Retour aux prédictions</button>';$('exVerdict').className='verdict';
   if(p>=.5)fete();scrollTo(0,0);
 }
-const echapper=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function lancerExamen(){
-  exam={n:0,score:0,rep:[],debut:Date.now(),fin:Date.now()+CONCOURS[etat.concours].duree*60000,graine:Date.now()};
-  clearInterval(minuteur);minuteur=setInterval(tic,1000);
-  document.body.classList.add('examen');
-  try{if(location.hash!=='#examen')history.pushState(null,'','#examen')}catch(err){}
-  ouvrir(0,'exam'+exam.graine+'/0/'+etat.niveau);tic();
-}
 function quitterExamen(demander){
-  if(demander&&exam&&exam.n>0&&!confirm('Quitter l\'examen ? Tes réponses seront perdues.'))return;
+  if(demander&&exam&&(exam.phase==='liste'||exam.phase==='question')&&!confirm('Quitter l\'examen ? Tes réponses seront perdues.'))return;
   clearInterval(minuteur);exam=null;ex=null;document.body.classList.remove('examen');$('voile').classList.remove('ouvert');
   try{if(location.hash==='#examen')history.replaceState(null,'',location.pathname+location.search)}catch(err){}
   afficher();scrollTo(0,$('contenu').offsetTop-10);
@@ -966,18 +1071,31 @@ $('examen').onclick=lancerExamen;$('fermer').onclick=fermer;
 $('cartes').onclick=e=>{if(e.target.dataset.ex!==undefined)ouvrir(+e.target.dataset.ex)};
 $('cartes').onchange=e=>{const i=e.target.dataset.tombe;if(i===undefined)return;memo[cle(i)]=Object.assign(memo[cle(i)]||{},{tombe:e.target.checked});sauver();afficher()};
 $('voile').onclick=e=>{
-  const t=e.target.closest('[data-rep]');
-  if(t&&ex&&!ex.fini){$('exEnonce').querySelectorAll('.choisi').forEach(x=>x.classList.remove('choisi'));t.classList.add('choisi');return}
-  const id=e.target.id;
+  const E=exam,t=e.target.closest('[data-rep]');
+  if(t&&ex&&!ex.fini){$('exEnonce').querySelectorAll('.choisi').forEach(x=>x.classList.remove('choisi'));t.classList.add('choisi');if(E&&E.phase==='question'&&E.regle.mode!=='etoiles'){E.items[E.cur].donne=t.dataset.rep;majAvance()}return}
+  const ep=e.target.closest('[data-ep]');if(ep&&E){aller(+ep.dataset.ep);return}
+  const ve=e.target.closest('[data-ver]');if(ve&&E){E.items[E.cur].ver=+ve.dataset.ver;aller(E.cur);return}
+  const b=e.target.closest('button'),id=b?b.id:'';
   if(id==='valider')valider();
   else if(id==='autre')ouvrir(ex.i);
   else if(id==='quitter')fermer();
-  else if(id==='passer'&&exam&&ex)noter(false,null);
+  else if(id==='commencer')commencer();
+  else if(id==='terminer')terminer();
+  else if(id==='prec')aller(E.cur>0?E.cur-1:-1);
+  else if(id==='suiv')aller(E.cur+1);
+  else if(id==='versListe')montrerListe();
+  else if(id==='effacer'){E.items[E.cur].donne=null;aller(E.cur)}
   else if(id==='quitterExam')quitterExamen(true);
   else if(id==='quitterExam2')quitterExamen(false);
   else if(id==='refaire')lancerExamen();
 };
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&ex&&!ex.fini&&$('voile').classList.contains('ouvert'))valider();if(e.key==='Escape')fermer()});
+$('voile').oninput=e=>{if(exam&&exam.phase==='question'&&exam.regle.mode!=='etoiles'&&e.target.id==='saisie'){exam.items[exam.cur].donne=e.target.value.trim()?e.target.value:null;majAvance()}};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')fermer();
+  if(e.key!=='Enter'||!$('voile').classList.contains('ouvert'))return;
+  if(exam){if(exam.phase==='question'&&e.target.id==='saisie')valider()}
+  else if(ex&&!ex.fini)valider();
+});
 afficher();
 </script>
 </body>
