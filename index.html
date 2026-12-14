@@ -176,6 +176,33 @@ body.examen .barreExam{display:grid;grid-template-columns:auto 1fr auto;gap:10px
 .versions .ok{color:var(--vert)}
 .navEp{display:inline-flex;gap:8px;margin-left:auto}
 .navEp .btn{padding:10px 14px}
+/* décor de la page d'examen : un univers par concours */
+body.examen{font-family:var(--x-police,inherit)}
+body.examen::before{background:var(--x-motif,none)}
+body.examen::after{display:none}
+body.examen h2,body.examen .btn,body.examen .titreExam,body.examen .note{font-family:var(--x-police,inherit)}
+body.examen .boite{background:var(--x-carte,#151d3b);border-radius:var(--x-rayon,20px);box-shadow:0 18px 50px -28px rgba(0,0,0,.6)}
+body.examen .btn{color:var(--x-btnT,#1d0f0a);border-radius:calc(var(--x-rayon,20px)*2)}
+body.examen .btn.sec{color:var(--texte)}
+body.examen .barreExam{background:var(--x-barre,#0a0e1f);color:var(--x-barreT,#fff);border-bottom:0;box-shadow:0 6px 18px -10px rgba(0,0,0,.5)}
+body.examen .barreExam .btn.sec{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:inherit}
+body.examen .titreExam small{color:inherit;opacity:.8}
+body.examen .barreExam .chrono{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:inherit}
+body.examen .barreExam .chrono.presse{background:#fff;color:#d21f3c;border-color:#fff}
+body.examen .barreExam .piste{background:rgba(255,255,255,.25)}
+body.examen .barreExam .piste i{background:var(--x-barreT,#fff)}
+body.examen .epreuves button,body.examen .choix button,body.examen .dam button,body.examen .rep input{border-radius:min(var(--x-rayon,20px),16px)}
+body.clair .rep input,body.clair .choix button,body.clair .dam button,body.clair .epreuves button,body.clair .versions button,body.clair .prog{background:rgba(0,0,0,.045)}
+body.clair pre{background:#16213f}
+body.clair .btn.sec{background:rgba(0,0,0,.06)}
+body.clair .recap li{background:rgba(0,0,0,.03)}
+body.clair .note{background:none;color:var(--mat);-webkit-text-fill-color:var(--mat)}
+body.clair .enonce svg{background:#101733;border-radius:12px}
+body.clair .enonce svg text{fill:#f3f5ff}
+body.clair .enonce [style*="ffd166"]{color:var(--mat)!important}
+body.clair .enonce [style*="34416f"]{border-color:rgba(0,0,0,.25)!important}
+body.clair .epreuves .fait{background:rgba(30,158,99,.12)}
+.nonoff{font-size:.85rem;color:var(--doux);margin:14px 0 0}
 footer{text-align:center;color:var(--doux);font-size:.85rem;padding:0 18px 40px;max-width:900px;margin:0 auto}
 footer a{color:#d7ddf5;text-decoration:none;border-bottom:1px solid var(--bord)}
 footer a:hover{color:var(--accent);border-color:var(--accent)}
@@ -948,6 +975,37 @@ const REGLES={
  big:{n:45,duree:45,pts:[4,5,6],malus:.25,vrai:'Comme au vrai Big Challenge : 45 questions en 45 minutes, et une erreur retire le quart des points de la question. La valeur exacte de chaque question est approchée.'},
  droles:{n:20,duree:45,vrai:'Comme à Drôles de maths : un QCM de 20 questions en 45 minutes. L\'oracle ne connaît pas le barème officiel : ici, 1 point par bonne réponse.'}
 };
+const POLICES={sans:'"Segoe UI",Arial,Helvetica,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'"Cascadia Code",Consolas,"Courier New",monospace',rond:'ui-rounded,"Trebuchet MS","Segoe UI Variable Display","Segoe UI",sans-serif'};
+const CARREAUX='linear-gradient(rgba(40,90,170,.13) 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,rgba(40,90,170,.13) 1px,transparent 1px) 0 0/24px 100%';
+const LIGNES='repeating-linear-gradient(transparent 0 27px,rgba(42,75,141,.2) 27px 28px)';
+/* décors inspirés de l'univers de chaque concours : couleurs et ambiance seulement, aucun logo ni élément copié */
+const DECOS={
+ castor:{clair:1,fond:'#eaf1f8',barre:'#3b6ea5',carte:'#ffffff',texte:'#1f2d3d',doux:'#5b6b7d',mat:'#3b6ea5',a1:'#74b843',a2:'#4a9c2d',btnT:'#fff',police:'sans',rayon:8},
+ algorea:{clair:1,fond:'#f1f4f9',barre:'#22324d',carte:'#ffffff',texte:'#1c2636',doux:'#5d6a7e',mat:'#2f7de1',a1:'#4a90e2',a2:'#2f6fc0',btnT:'#fff',police:'sans',rayon:6},
+ prologin:{fond:'#14101f',barre:'#0d0a15',carte:'#1d1730',texte:'#ece6ff',doux:'#9d92c2',mat:'#a06bff',a1:'#b58cff',a2:'#7b4dea',btnT:'#140a2b',police:'mono',rayon:8},
+ kangourou:{clair:1,fond:'#f3ecdf',barre:'#d9541e',carte:'#fffdf8',texte:'#1b1b1b',doux:'#6a6257',mat:'#c8481a',a1:'#f08a24',a2:'#d9541e',btnT:'#fff',police:'serif',rayon:4},
+ can:{clair:1,fond:'#f7f9fc',barre:'#1d4e89',carte:'#ffffff',texte:'#14233b',doux:'#55657d',mat:'#1d4e89',a1:'#2a6fc2',a2:'#1d4e89',btnT:'#fff',police:'sans',rayon:4,motif:CARREAUX},
+ calcultice:{clair:1,fond:'#e6f6ee',barre:'#1f9d6b',carte:'#ffffff',texte:'#173328',doux:'#557265',mat:'#168a5c',a1:'#ffb703',a2:'#fb8500',btnT:'#3a2200',police:'rond',rayon:18},
+ mathador:{clair:1,fond:'#fff3df',barre:'#f08c00',carte:'#fffdf9',texte:'#33230b',doux:'#7a6648',mat:'#d97500',a1:'#f39200',a2:'#e0452b',btnT:'#fff',police:'rond',rayon:16},
+ droles:{clair:1,fond:'#f3ecff',barre:'#6c3fc5',carte:'#ffffff',texte:'#241640',doux:'#6c5f88',mat:'#6c3fc5',a1:'#ff5fa2',a2:'#8a4fe0',btnT:'#fff',police:'rond',rayon:22},
+ ffjm:{clair:1,fond:'#ecf4ec',barre:'#1f6f43',carte:'#fdfffb',texte:'#17281d',doux:'#55685a',mat:'#1f6f43',a1:'#2e9e5b',a2:'#1f6f43',btnT:'#fff',police:'serif',rayon:6},
+ msf:{fond:'#0b2460',barre:'#071a47',carte:'#123581',texte:'#f2f5ff',doux:'#a9b8e6',mat:'#ffcc00',a1:'#ffd633',a2:'#ffb000',btnT:'#1b1400',police:'sans',rayon:12},
+ olymp:{clair:1,fond:'#f1eee6',barre:'#1b2a4a',carte:'#fffefb',texte:'#1b2233',doux:'#626a7a',mat:'#1b2a4a',a1:'#c29a3a',a2:'#9a7420',btnT:'#fff',police:'serif',rayon:4},
+ animath:{clair:1,fond:'#f5f6fa',barre:'#b5122b',carte:'#ffffff',texte:'#231a1c',doux:'#6c6064',mat:'#b5122b',a1:'#d0213c',a2:'#8e0b20',btnT:'#fff',police:'serif',rayon:6},
+ alkindi:{fond:'#0a1929',barre:'#05101c',carte:'#10263d',texte:'#e6f6f5',doux:'#8fb3bd',mat:'#2ec4b6',a1:'#45e0d0',a2:'#1b9aaa',btnT:'#04201e',police:'mono',rayon:8},
+ hack:{fond:'#040804',barre:'#000000',barreT:'#39ff14',carte:'#0a140a',texte:'#c9ffc4',doux:'#6fae6a',mat:'#39ff14',a1:'#39ff14',a2:'#18c40a',btnT:'#021402',police:'mono',rayon:4},
+ big:{clair:1,fond:'#edf2fb',barre:'#12357a',carte:'#ffffff',texte:'#101c3a',doux:'#5a6685',mat:'#12357a',a1:'#e4002b',a2:'#b80022',btnT:'#fff',police:'sans',rayon:10},
+ dictee:{clair:1,fond:'#fbfaf4',barre:'#2a4b8d',carte:'#ffffff',texte:'#17223d',doux:'#5c6680',mat:'#2a4b8d',a1:'#3560b3',a2:'#1c3566',btnT:'#fff',police:'serif',rayon:4,motif:LIGNES},
+ plumier:{clair:1,fond:'#f4ead4',barre:'#6b4a1e',carte:'#fffaf0',texte:'#2e2210',doux:'#77684d',mat:'#8a5a16',a1:'#c0913a',a2:'#8a5a16',btnT:'#fff',police:'serif',rayon:4}
+};
+function decorer(c){
+  const b=document.body,D=c&&DECOS[c];
+  ['--fond','--texte','--doux','--bord','--mat','--accent','--accent2','--or','--vert','--rouge','--x-barre','--x-barreT','--x-carte','--x-police','--x-rayon','--x-btnT','--x-motif'].forEach(k=>b.style.removeProperty(k));
+  b.classList.toggle('clair',!!(D&&D.clair));if(!D)return;
+  const S={'--fond':D.fond,'--texte':D.texte,'--doux':D.doux,'--mat':D.mat,'--accent':D.a1,'--accent2':D.a2,'--x-barre':D.barre,'--x-barreT':D.barreT||'#fff','--x-carte':D.carte,'--x-police':POLICES[D.police],'--x-rayon':D.rayon+'px','--x-btnT':D.btnT,'--x-motif':D.motif||'none'};
+  if(D.clair)Object.assign(S,{'--bord':'rgba(0,0,0,.16)','--or':'#b26a00','--vert':'#1e9e63','--rouge':'#d43a3a'});
+  Object.keys(S).forEach(k=>b.style.setProperty(k,S[k]));
+}
 const regleDe=c=>Object.assign({mode:'copie',duree:CONCOURS[c].duree},REGLES[c]);
 const nb=x=>String(Math.round(x*100)/100).replace('.',',');
 const etoilesDe=it=>{const k=it.ok.lastIndexOf(true);return k<0?0:k+2};
@@ -965,7 +1023,7 @@ function lancerExamen(){
     else{const palier=Math.min(2,Math.floor(3*items.length/N)),e=creer(d,R.pts?niveaux[palier]:nv,j);if(e)items.push({d,ex:e,pts:R.pts?R.pts[palier]:1,donne:null})}
   }
   exam={regle:R,items,prevu:N,duree:items.length<N?Math.max(3,Math.round(R.duree*items.length/N)):R.duree,phase:'regles',cur:0,fin:0};
-  clearInterval(minuteur);document.body.classList.add('examen');$('voile').classList.add('ouvert');
+  clearInterval(minuteur);document.body.classList.add('examen');decorer(etat.concours);$('voile').classList.add('ouvert');
   try{if(location.hash!=='#examen')history.pushState(null,'','#examen')}catch(err){}
   montrerRegles();
 }
@@ -983,7 +1041,7 @@ function montrerRegles(){
   }
   L.push(R.vrai||'Pour ce concours, l\'oracle garde sa propre durée et son nombre d\'épreuves : le vrai se passe sur papier, par classe ou en équipe, avec des réponses rédigées qu\'il ne peut pas corriger.');
   if(n<E.prevu)L.push('Le vrai concours compte '+E.prevu+' questions : l\'oracle n\'en a que '+n+' différentes pour ce niveau, alors la durée est réduite en proportion.');
-  $('exEnonce').innerHTML='<ul class="regles">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  $('exEnonce').innerHTML='<ul class="regles">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="nonoff">Décor inspiré de l\'univers du concours. Podium est un site d\'entraînement non officiel, sans lien avec les organisateurs.</p>';
   $('exRep').innerHTML='<button class="btn" id="commencer">▶ Commencer</button>';$('exVerdict').className='verdict';scrollTo(0,0);
 }
 function commencer(){exam.debut=Date.now();exam.fin=exam.debut+exam.duree*60000;clearInterval(minuteur);minuteur=setInterval(tic,1000);montrerListe();tic()}
@@ -1050,7 +1108,7 @@ function bilan(temps){
 }
 function quitterExamen(demander){
   if(demander&&exam&&(exam.phase==='liste'||exam.phase==='question')&&!confirm('Quitter l\'examen ? Tes réponses seront perdues.'))return;
-  clearInterval(minuteur);exam=null;ex=null;document.body.classList.remove('examen');$('voile').classList.remove('ouvert');
+  clearInterval(minuteur);exam=null;ex=null;document.body.classList.remove('examen');decorer(null);$('voile').classList.remove('ouvert');
   try{if(location.hash==='#examen')history.replaceState(null,'',location.pathname+location.search)}catch(err){}
   afficher();scrollTo(0,$('contenu').offsetTop-10);
 }
