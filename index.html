@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>L'Oracle du Castor — prédictions Castor, Algoréa, Kangourou…</title>
+<title>L'Oracle du Castor — prédictions des concours scolaires français</title>
 <style>
 :root{--fond:#10202b;--carte:#18303f;--carte2:#1f3d50;--bois:#c98b4a;--bois2:#e8b26f;--texte:#eef5f8;--doux:#9fb6c2;--vert:#4fd18b;--rouge:#ff7a7a;--or:#ffd35c}
 *{box-sizing:border-box}
@@ -14,7 +14,10 @@ h1 span{color:var(--bois2)}
 .sous{color:var(--doux);margin:6px 0 0}
 main{max-width:1100px;margin:0 auto;padding:12px 16px 60px}
 .barre{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin:18px 0}
-.onglets{display:flex;flex-wrap:wrap;justify-content:center;background:var(--carte);border-radius:26px;padding:4px}
+.onglets{display:flex;flex-direction:column;gap:2px;background:var(--carte);border-radius:18px;padding:8px;width:100%}
+.rang{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
+.rang small{width:118px;color:var(--bois2);font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;padding-left:8px}
+#annuaire h2{margin:0 0 6px;font-size:1.15rem}#annuaire p{margin:0 0 8px;color:var(--doux)}#annuaire ul{margin:0;padding-left:20px}#annuaire li{margin:4px 0}
 .onglets button{border:0;background:none;color:var(--doux);font:inherit;font-weight:600;padding:9px 18px;border-radius:999px;cursor:pointer}
 .onglets button.actif{background:var(--bois);color:#1b1206}
 .annee{display:flex;align-items:center;gap:6px;background:var(--carte);border-radius:999px;padding:4px 8px}
@@ -82,7 +85,7 @@ footer a{color:var(--bois2)}
 <body>
 <header>
   <h1>🦫🔮 L'Oracle du <span>Castor</span></h1>
-  <p class="sous">Chaque année, l'oracle devine les types d'épreuves du Castor, d'Algoréa, du Kangourou des maths, d'Al-Kindi et des Jeux mathématiques… et te fait t'entraîner dessus.</p>
+  <p class="sous">Chaque année, l'oracle devine les types d'épreuves des grands concours scolaires français (Castor, Algoréa, Kangourou, Course aux nombres, Big Challenge…) et te fait t'entraîner dessus.</p>
 </header>
 <main>
   <div class="etape" id="etape">1. Choisis ton niveau : le concours change selon ton niveau</div>
@@ -104,11 +107,12 @@ footer a{color:var(--bois2)}
   <div class="info" id="info"></div>
   <div class="stats" id="stats"></div>
   <div class="grille" id="cartes"></div>
+  <div class="info" id="annuaire" style="margin-top:26px"></div>
   </div>
 </main>
 <footer>
   Site d'entraînement non officiel. Les vrais sujets sont secrets jusqu'au jour du concours : l'oracle prédit des <b>types</b> de défis (ils reviennent d'une année à l'autre), pas les questions exactes. Tous les exercices ici sont inventés.<br>
-  Sites officiels : <a href="https://castor-informatique.fr" target="_blank" rel="noopener">castor-informatique.fr</a> · <a href="https://algorea.org" target="_blank" rel="noopener">algorea.org</a> · <a href="https://www.mathkang.org" target="_blank" rel="noopener">mathkang.org</a> · <a href="https://www.concours-alkindi.fr" target="_blank" rel="noopener">concours-alkindi.fr</a> · <a href="https://www.ffjm.org" target="_blank" rel="noopener">ffjm.org</a>
+  Sites officiels : <a href="https://castor-informatique.fr" target="_blank" rel="noopener">castor-informatique.fr</a> · <a href="https://algorea.org" target="_blank" rel="noopener">algorea.org</a> · <a href="https://www.mathkang.org" target="_blank" rel="noopener">mathkang.org</a> · <a href="https://www.concours-alkindi.fr" target="_blank" rel="noopener">concours-alkindi.fr</a> · <a href="https://www.ffjm.org" target="_blank" rel="noopener">ffjm.org</a> · <a href="https://www.mathador.fr" target="_blank" rel="noopener">mathador.fr</a> · <a href="https://www.thebigchallenge.com" target="_blank" rel="noopener">thebigchallenge.com</a> · <a href="https://prologin.org" target="_blank" rel="noopener">prologin.org</a>
 </footer>
 
 <div class="voile" id="voile">
@@ -390,6 +394,130 @@ GEN.crypto=function(r,niv,opt){
   return{type:'txt',rep:m,q:regle+'<br>Quel mot se cache derrière '+boite(f(m))+' ?',expl:'Le mot est '+m+'. '+e};
 };
 
+
+/* ---------- calcul mental (Course aux nombres, Mathador) ---------- */
+GEN.mental=function(r,niv,opt){
+  const f=opt.f,dec=d=>String(d/10).replace('.',',');let q,rep,e,d=ent(r,11,98);if(d%10===0)d++;
+  if(f==='mult'){
+    if(niv<=1){const a=ent(r,3,9),b=ent(r,3,9);q=a+' × '+b;rep=a*b;e='C\'est une table de multiplication à connaître par cœur.'}
+    else if(niv===2){const a=ent(r,12,45);q=a+' × 11';rep=a*11;e='× 11, c\'est × 10 plus une fois le nombre : '+a*10+' + '+a+'.'}
+    else if(niv===3){const k=ent(r,2,9);q='25 × '+4*k;rep=100*k;e='25 × 4 = 100, et '+4*k+' = 4 × '+k+', donc on obtient '+k+' centaines.'}
+    else{const a=ent(r,12,30);q=a+' × 99';rep=a*99;e='× 99, c\'est × 100 moins une fois le nombre : '+a*100+' − '+a+'.'}}
+  else if(f==='add'){
+    if(niv<=1){const a=ent(r,11,89);q='100 − '+a;rep=100-a;e='On cherche le complément à 100 : de '+a+' à '+(Math.ceil(a/10)*10)+', puis jusqu\'à 100.'}
+    else if(niv===2){const a=ent(r,120,480),b=ent(r,2,9)*10-1;q=a+' + '+b;rep=a+b;e='Ajouter '+b+', c\'est ajouter '+(b+1)+' puis enlever 1.'}
+    else if(niv===3){const a=ent(r,3,15),b=ent(r,5,20),c=ent(r,2,12);q='−'+a+' + '+b+' − '+c;rep=-a+b-c;e='On regroupe les négatifs : −'+(a+c)+', puis on ajoute '+b+'.'}
+    else{const a=ent(r,2,9),b=ent(r,2,9),c=ent(r,5,30);q='(−'+a+') × '+b+' + '+c;rep=-a*b+c;e='La multiplication d\'abord : −'+a*b+', puis + '+c+'.'}}
+  else if(f==='frac'){
+    if(niv<=1){const a=ent(r,13,49);if(r()<.5){q='Le double de '+a;rep=2*a;e='On double les dizaines, puis les unités.'}else{q='La moitié de '+2*a;rep=a;e='On partage les dizaines, puis les unités.'}}
+    else if(niv===2){const k=ent(r,6,30),t=r()<.5;q=(t?'Le tiers de ':'Le quart de ')+(t?3:4)*k;rep=k;e=t?'On divise par 3.':'Le quart, c\'est la moitié de la moitié.'}
+    else if(niv===3){const k=ent(r,3,25);q='Les 3/4 de '+4*k;rep=3*k;e='Le quart vaut '+k+', on en prend trois.'}
+    else{const x=choisir(r,[15,35,45]),N=20*ent(r,2,10);q=x+' % de '+N;rep=x*N/100;e='10 % de '+N+' vaut '+N/10+' et 5 % en vaut la moitié : on additionne les briques.'}}
+  else if(f==='dec'){
+    if(niv<=1){const a=ent(r,12,99),m=choisir(r,[10,100]);q=a+' × '+m;rep=a*m;e='On décale les chiffres de '+(m===10?'un rang':'deux rangs')+' vers la gauche.'}
+    else if(niv===2){q=dec(d)+' × 100';rep=d*10;e='Multiplier par 100 décale la virgule de deux rangs.'}
+    else if(niv===3){q=dec(d)+' m = … cm';rep=d*10;e='1 m = 100 cm, on multiplie par 100.'}
+    else{const k=ent(r,5,15);q=String(k/4).replace('.',',')+' h = … min';rep=k*15;e='Un quart d\'heure vaut 15 minutes, et il y a '+k+' quarts d\'heure.'}}
+  else if(f==='mesure'){
+    if(niv<=1){const a=ent(r,6,25);q='Périmètre d\'un carré de côté '+a+' cm (en cm)';rep=4*a;e='4 côtés égaux : 4 × '+a+'.'}
+    else if(niv===2){const a=ent(r,6,15),b=ent(r,3,9);q='Aire d\'un rectangle de '+a+' cm sur '+b+' cm (en cm²)';rep=a*b;e='Longueur × largeur.'}
+    else if(niv===3){const b=2*ent(r,3,9),h=ent(r,3,11);q='Aire d\'un triangle de base '+b+' cm et de hauteur '+h+' cm (en cm²)';rep=b*h/2;e='Base × hauteur ÷ 2.'}
+    else{const a=ent(r,2,6),b=ent(r,3,7),c=ent(r,4,10);q='Volume d\'un pavé droit de '+a+' × '+b+' × '+c+' cm (en cm³)';rep=a*b*c;e='On multiplie les trois dimensions.'}}
+  else if(f==='pour'){
+    if(niv<=3){const x=choisir(r,[10,20,25,50,75]),N=20*ent(r,2,15);q=x+' % de '+N;rep=x*N/100;e=x===25?'25 %, c\'est le quart.':x===50?'50 %, c\'est la moitié.':x===75?'75 %, c\'est les trois quarts.':'10 % de '+N+' vaut '+N/10+'.'}
+    else{const x=choisir(r,[10,20,25,50]),N=20*ent(r,2,15);q=N+' € augmenté de '+x+' % (en €)';rep=N+x*N/100;e='On ajoute '+x+' % de '+N+', soit '+x*N/100+'.'}}
+  else if(f==='puis'){
+    if(niv<=3){if(r()<.5){const a=ent(r,11,20);q=a+'<sup>2</sup>';rep=a*a;e=a+' × '+a+'.'}else{const n=ent(r,3,8);q='2<sup>'+n+'</sup>';rep=2**n;e='On double '+n+' fois en partant de 1 : 2, 4, 8, 16…'}}
+    else{const t=ent(r,0,2);if(t===0){const a=ent(r,11,25);q='√'+a*a;rep=a;e=a+' × '+a+' = '+a*a+'.'}else if(t===1){const n=ent(r,2,9),m=ent(r,2,9);q='2<sup>'+n+'</sup> × 2<sup>'+m+'</sup> = 2<sup>?</sup>';rep=n+m;e='On additionne les exposants.'}else{const a=ent(r,3,12);q='(−'+a+')<sup>2</sup>';rep=a*a;e='Un carré est toujours positif : (−'+a+') × (−'+a+').'}}}
+  else{
+    if(niv<=3){const a=ent(r,2,9),x=ent(r,1,12),b=ent(r,1,20);q='Résous : '+a+'x + '+b+' = '+(a*x+b)+' ; x = ?';rep=x;e='On enlève '+b+' : '+a+'x = '+a*x+', puis on divise par '+a+'.'}
+    else{const c=ent(r,1,4),a=c+ent(r,1,5),x=ent(r,2,12),dd=ent(r,1,9),b=(a-c)*x-dd;if(b>0){q='Résous : '+a+'x − '+b+' = '+c+'x + '+dd+' ; x = ?';e='On regroupe : '+(a-c)+'x = '+(b+dd)+'.'}else{q='Résous : '+a+'x + '+(-b)+' = '+c+'x + '+dd+' ; x = ?';e='On regroupe les x d\'un côté et les nombres de l\'autre.'}rep=x}}
+  return{type:'num',rep:String(rep),q:'Calcul mental : réponds le plus vite possible, sans poser l\'opération.<br><span class="prog" style="letter-spacing:1px;font-size:1.3rem">'+q+'</span>',expl:'Réponse : '+String(rep).replace('-','−')+'. '+e};
+};
+
+GEN.compte=function(r,niv,opt){
+  const n=(opt&&opt.n)||(niv<=1?3:niv===2?4:5),max=niv<=1?10:niv<=3?12:15,lim=n<=3?60:n===4?120:300;
+  let nums=[2,3,5],cible=16,sol='(3 + 5) × 2';
+  for(let t=0;t<800;t++){
+    const N=Array.from({length:n},()=>ent(r,1,max)),o=melanger(r,N),u=n<=3?3:ent(r,3,n);
+    let acc=o[0],ex=String(acc),mult=false;
+    for(let i=1;i<u;i++){const x=o[i],ops=['+'];if(acc>x)ops.push('−');if(x>1&&acc>1&&acc*x<=lim)ops.push('×','×');if(x>1&&acc%x===0&&acc!==x)ops.push('÷');
+      const op=choisir(r,ops);acc=op==='+'?acc+x:op==='−'?acc-x:op==='×'?acc*x:acc/x;ex='('+ex+' '+op+' '+x+')';if(op==='×'||op==='÷')mult=true}
+    if(acc>=10&&acc<=lim&&!N.includes(acc)&&mult){nums=N;cible=acc;sol=ex.slice(1,-1);break}
+  }
+  return{type:'expr',rep:sol,nums,cible,q:'Le compte est bon ! Avec ces nombres (chacun utilisable une seule fois, tu n\'es pas obligé de tous les utiliser) et les opérations + − × ÷, fabrique <b style="font-size:1.4rem;color:#ffd35c">'+cible+'</b>.<div class="blocs">'+nums.slice().sort((a,b)=>a-b).map(v=>'<span>'+v+'</span>').join('')+'</div>Écris ton calcul en entier, avec des parenthèses si besoin. Exemple d\'écriture : (2 + 3) × 4',
+    expl:'Une solution possible : '+sol+' = '+cible+'. Il en existe souvent plusieurs : toutes les bonnes sont acceptées.'};
+};
+function verifExpr(v,e){
+  const s=v.replace(/[X×]/g,'*').replace(/[÷:]/g,'/').replace(/−/g,'-');
+  if(!/^[0-9+\-*\/()]+$/.test(s))return false;
+  const pool=e.nums.slice();
+  for(const x of (s.match(/\d+/g)||[]).map(Number)){const i=pool.indexOf(x);if(i<0)return false;pool.splice(i,1)}
+  try{return Math.abs(Function('"use strict";return ('+s+')')()-e.cible)<1e-9}catch(err){return false}
+}
+
+/* ---------- questions de langue (anglais, français) : banque originale ---------- */
+const BANQUES={anglais:[
+ [2,'voc','What is the opposite of “cheap”?',['expensive','small','fast','late'],'« Cheap » = bon marché, « expensive » = cher.'],
+ [2,'voc','Which one is a fruit?',['a pear','a carrot','a chair','a shirt'],'« A pear » = une poire. « A carrot » est un légume.'],
+ [2,'voc','A person who flies a plane is a…',['pilot','driver','sailor','baker'],'« Driver » conduit une voiture, « sailor » est marin, « baker » boulanger.'],
+ [2,'voc','You wear them on your feet:',['socks','gloves','a scarf','a belt'],'« Socks » = chaussettes ; « gloves » = gants.'],
+ [3,'voc','“To borrow” something means…',['to take it and give it back later','to give it away forever','to buy it','to break it'],'« To borrow » = emprunter ; « to lend » = prêter.'],
+ [3,'voc','Which word means “very tired”?',['exhausted','delighted','starving','furious'],'« Exhausted » = épuisé ; « starving » = affamé.'],
+ [3,'voc','A “library” is a place where you…',['borrow books','buy books','watch films','buy medicine'],'Faux ami : « library » = bibliothèque ; librairie se dit « bookshop ».'],
+ [3,'voc','What is the opposite of “to remember”?',['to forget','to remind','to learn','to lose'],'« To forget » = oublier.'],
+ [2,'gram','She ___ to school every day.',['goes','go','going','gone'],'Présent simple, 3e personne du singulier : on ajoute -s ou -es.'],
+ [2,'gram','There ___ two cats in the garden.',['are','is','am','be'],'Pluriel : « there are ».'],
+ [2,'gram','___ you like pizza?',['Do','Does','Are','Is'],'Question au présent simple avec « you » : « Do ».'],
+ [2,'gram','This is ___ umbrella.',['an','a','any','much'],'« An » devant un son voyelle.'],
+ [3,'gram','I ___ my homework yesterday.',['did','do','have done','was do'],'« Yesterday » impose le prétérit : « did ».'],
+ [3,'gram','If it rains tomorrow, we ___ at home.',['will stay','stayed','would stayed','staying'],'If + présent, will + base verbale.'],
+ [3,'gram','She has lived here ___ 2020.',['since','for','during','ago'],'« Since » + point de départ ; « for » + durée.'],
+ [3,'gram','He is ___ than his brother.',['taller','more tall','tallest','the taller'],'Adjectif court : comparatif en -er + than.'],
+ [2,'civ','What is the capital of Scotland?',['Edinburgh','Glasgow','Dublin','Cardiff'],'Dublin est en Irlande, Cardiff au pays de Galles.'],
+ [2,'civ','Which city is called “the Big Apple”?',['New York','Los Angeles','London','Sydney'],'C\'est le surnom de New York.'],
+ [2,'civ','What colours are on the Union Jack?',['red, white and blue','red and white','green, white and orange','blue and yellow'],'Le drapeau du Royaume-Uni est rouge, blanc et bleu.'],
+ [2,'civ','Where do kangaroos live in the wild?',['Australia','Canada','Ireland','Scotland'],'Le kangourou est l\'animal emblème de l\'Australie.'],
+ [3,'civ','When is Independence Day celebrated in the USA?',['on 4th July','on 25th December','on 1st January','on 31st October'],'Le 4 juillet, anniversaire de la déclaration d\'indépendance de 1776.'],
+ [3,'civ','Ottawa is the capital of…',['Canada','Australia','New Zealand','the USA'],'La capitale du Canada est Ottawa, pas Toronto.'],
+ [3,'civ','Who wrote “Romeo and Juliet”?',['William Shakespeare','Charles Dickens','Roald Dahl','Jane Austen'],'Une pièce de Shakespeare, écrite à la fin du XVIe siècle.'],
+ [3,'civ','What is the capital of Australia?',['Canberra','Sydney','Melbourne','Perth'],'Piège classique : c\'est Canberra, pas Sydney.'],
+ [2,'expr','Someone says “How are you?”. You answer:',['I\'m fine, thanks.','I\'m twelve.','I\'m from France.','It\'s Monday.'],'« How are you? » = comment vas-tu ?'],
+ [2,'expr','“What time is it?”',['It\'s half past three.','It\'s sunny.','It\'s Tuesday.','It\'s mine.'],'« Half past three » = trois heures et demie.'],
+ [2,'expr','In a shop, you want to know the price. You say:',['How much is it?','How old is it?','How far is it?','How long is it?'],'« How much » pour un prix.'],
+ [2,'expr','Before going to bed, you say:',['Good night!','Good morning!','Nice to meet you!','You\'re welcome!'],'« Good night » se dit au moment d\'aller dormir.'],
+ [3,'expr','“It\'s raining cats and dogs” means:',['It\'s raining very hard.','Animals are running away.','It\'s very windy.','The weather is nice.'],'Expression imagée : il pleut des cordes.'],
+ [3,'expr','You say “Break a leg!” to wish someone…',['good luck','a quick recovery','a nice trip','a happy birthday'],'On le dit surtout avant un spectacle.'],
+ [3,'expr','“Could you give me a hand?” means:',['Can you help me?','Can we shake hands?','Can you clap?','Can you wave?'],'« To give a hand » = donner un coup de main.'],
+ [3,'expr','“I\'m over the moon” means:',['I\'m very happy.','I\'m very tired.','I\'m lost.','I\'m late.'],'Équivalent de « je suis aux anges ».']
+],francais:[
+ [3,'ortho','Quelle phrase est correctement écrite ?',['Les fleurs que j\'ai cueillies sont fanées.','Les fleurs que j\'ai cueilli sont fanées.','Les fleurs que j\'ai cueillis sont fanées.','Les fleurs que j\'ai ceuillies sont fanées.'],'Avec « avoir », le participe s\'accorde avec le COD placé avant : « que », mis pour « les fleurs ».'],
+ [3,'ortho','Complète : « Ils se sont … la main. »',['serré','serrés','serrées','serrer'],'Le COD « la main » est placé après le verbe : pas d\'accord.'],
+ [3,'ortho','Quel mot est bien orthographié ?',['accueil','acceuil','acueil','aceuil'],'Après c ou g, on écrit « ueil » : accueil, cueillir, orgueil.'],
+ [3,'ortho','Complète : « … élèves sont en retard, … dommage. »',['Ces … c\'est','Ses … s\'est','C\'est … ces','Ces … s\'est'],'« Ces » est un déterminant ; « c\'est » peut se remplacer par « cela est ».'],
+ [3,'ortho','Complète : « des robes … et des pulls … »',['orange … marron','oranges … marrons','orange … marrons','oranges … marron'],'Les adjectifs de couleur venant d\'un nom (orange, marron) restent invariables.'],
+ [3,'conj','Passé simple : « nous (venir) »',['vînmes','venîmes','vinmes','venûmes'],'Venir au passé simple : je vins, nous vînmes, avec l\'accent circonflexe.'],
+ [3,'conj','Subjonctif présent : « il faut que tu (faire) »',['fasses','fais','faisses','feras'],'Que je fasse, que tu fasses.'],
+ [3,'conj','Conditionnel présent : « je (pouvoir) »',['pourrais','pourrai','pouvrais','pouverais'],'Deux r, et la terminaison -ais du conditionnel (« pourrai » est le futur).'],
+ [3,'conj','Impératif présent de « aller », 2e personne du singulier :',['Va !','Vas !','Aille !','Allez !'],'Pas de s à l\'impératif, sauf dans « vas-y ».'],
+ [3,'conj','Futur simple : « vous (courir) »',['courrez','courez','courirez','courriez'],'Courir prend deux r au futur ; « courriez » est le conditionnel.'],
+ [3,'gram','Dans « Le chat que j\'ai adopté dort », le mot « que » est…',['un pronom relatif','une conjonction de subordination','un adverbe','un déterminant'],'Il reprend « le chat » et introduit une proposition relative.'],
+ [3,'gram','Dans « Il parle doucement », le mot « doucement » est…',['un adverbe','un adjectif','un nom','une préposition'],'Il est invariable et précise le verbe.'],
+ [3,'gram','Quelle est la fonction de « à sa sœur » dans « Il écrit à sa sœur » ?',['COI','COD','sujet','attribut du sujet'],'Complément d\'objet indirect : il est introduit par la préposition « à ».'],
+ [3,'gram','Quelle phrase est à la voix passive ?',['La souris est mangée par le chat.','Le chat a mangé la souris.','Le chat est parti.','La souris s\'est cachée.'],'Le sujet subit l\'action et on trouve un complément d\'agent (« par le chat »).'],
+ [3,'gram','Dans « Elle semble fatiguée », le mot « fatiguée » est…',['attribut du sujet','COD','épithète','complément du nom'],'« Sembler » est un verbe d\'état : l\'adjectif est attribut du sujet.'],
+ [3,'voc','Quel est un synonyme de « craintif » ?',['peureux','courageux','bavard','joyeux'],'Craintif : qui a peur facilement.'],
+ [3,'voc','Que signifie le préfixe « poly- » ?',['plusieurs','un seul','contre','avant'],'Comme dans polygone (plusieurs angles) ou polyglotte.'],
+ [3,'voc','Quel mot est un antonyme de « éphémère » ?',['durable','bref','fragile','rapide'],'Éphémère : qui ne dure pas.'],
+ [3,'voc','Quelle figure de style reconnais-tu dans « Il est fort comme un lion » ?',['une comparaison','une métaphore','une personnification','une hyperbole'],'Il y a un outil de comparaison : « comme ».'],
+ [3,'voc','Que signifie l\'expression « être dans la lune » ?',['être distrait','être très heureux','être en colère','être en retard'],'Avoir la tête ailleurs.']
+]};
+GEN.banque=function(r,niv,opt){
+  const B=BANQUES[opt.b].filter(x=>x[1]===opt.cat),lv=niv<=2?2:3;let L=B.filter(x=>x[0]===lv);if(!L.length)L=B;
+  const it=choisir(r,L),o=melanger(r,[0,1,2,3]);
+  return{type:'clic',rep:String(o.indexOf(0)),q:it[2]+'<div class="choix" style="flex-direction:column;align-items:flex-start">'+o.map((k,i)=>'<button data-rep="'+i+'"><b>'+'ABCD'[i]+')</b> '+it[3][k]+'</button>').join('')+'</div>',expl:'Bonne réponse : « '+it[3][0]+' ». '+it[4]};
+};
+
 /* ---------- catalogue des types de défis ---------- */
 const CASTOR=[
  {id:'grille',emo:'🤖',fam:'Programmer un robot',p:[3,3,3,2],titres:['Le castor livreur','Le robot bûcheron','La tondeuse du barrage'],txt:'Suivre ou écrire une suite d\'ordres sur une grille. Présent à chaque édition.'},
@@ -459,6 +587,110 @@ const CONCOURS={
  ffjm:{nom:'Jeux maths & logiques',emo:'♟️',min:1,nb:9,duree:60,cat:FFJM,info:(a,n)=>'<b>Championnat des jeux mathématiques et logiques '+a+' — niveau '+NIV[n]+'</b> — quarts de finale dans les établissements avant fin janvier '+a+', puis demi-finales et finales au printemps (calendrier à vérifier sur ffjm.org).<br>Catégorie '+['','CM (CM1-CM2)','C1 (6e-5e)','C2 (4e-3e)','lycée'][n]+' : des énigmes à réponse courte, où une seule idée maligne suffit souvent.'},
  alkindi:{nom:'Al-Kindi',emo:'🔐',min:3,nb:8,duree:45,cat:ALKINDI,info:(a,n)=>'<b>Concours Al-Kindi '+a+' — niveau '+(n===3?'4e – 3e':'2nde')+'</b> — concours de codes secrets réservé aux 4e, 3e et 2nde : plusieurs tours entre décembre et avril, puis une finale en mai (calendrier de l\'édition précédente, à vérifier sur concours-alkindi.fr).<br>'+(n===3?'Décalages, substitutions et premières analyses de fréquences.':'En 2nde : chiffres à clé, transpositions et codes dont on ne donne plus la règle.')}
 };
+const M=(f,emo,fam,p,titres,txt)=>({id:'mental',cle:f,opt:{f},emo,fam,p,titres,txt});
+const CAN=[
+ M('mult','✖️','Multiplications',[3,3,3,2],['Les tables éclair','Multiplier malin','Produit express'],'Tables, × 11, × 25, × 99 : des astuces plutôt que des opérations posées.'),
+ M('add','➕','Additions et soustractions',[3,3,3,2],['Complément express','Plus et moins','Somme rapide'],'Compléments, additions malignes et nombres relatifs.'),
+ M('frac','🍰','Doubles, moitiés, fractions',[3,3,3,3],['Double ou moitié ?','Une part de nombre','Fraction éclair'],'Prendre une fraction d\'un nombre de tête.'),
+ M('dec','🔟','Décimaux et conversions',[2,3,2,2],['La virgule qui glisse','Conversions express','× 10, × 100'],'Multiplier par 10 ou 100, convertir des unités.'),
+ M('mesure','📏','Périmètres, aires, volumes',[2,2,2,2],['Formule éclair','Mesure express','Aire en 10 secondes'],'Appliquer une formule sans l\'écrire.'),
+ M('pour','💯','Pourcentages',[0,0,3,3],['Pourcentage éclair','10 %, 25 %, 50 %','La remise'],'Les pourcentages simples comme des fractions.'),
+ M('puis','⚡','Carrés, puissances, racines',[0,0,2,3],['Au carré !','Puissances de 2','Racine express'],'Carrés parfaits et puissances à connaître.'),
+ M('equa','🟰','Petites équations',[0,0,2,3],['Trouve x','L\'équation éclair','x se cache'],'Résoudre de tête une équation à une inconnue.')
+];
+const MATHADOR=[
+ {id:'compte',cle:'c3',opt:{n:3},emo:'🎯',fam:'Compte est bon à 3 nombres',p:[3,3,2,0],titres:['Trois nombres, une cible','Premier tirage','Échauffement'],txt:'Atteindre la cible avec trois nombres et les quatre opérations.'},
+ {id:'compte',cle:'c4',opt:{n:4},emo:'🎯',fam:'Compte est bon à 4 nombres',p:[2,3,3,0],titres:['Quatre nombres, une cible','Le tirage du jour','Vise juste'],txt:'Plus de nombres, plus de chemins possibles.'},
+ {id:'compte',cle:'c5',opt:{n:5},emo:'🏆',fam:'Compte est bon à 5 nombres',p:[1,2,3,0],titres:['Le grand tirage','Cinq nombres, une cible','Coup de maître'],txt:'Le tirage complet, comme au concours.'},
+ M('mult','✖️','Tables et produits',[2,2,2,0],['Les tables éclair','Multiplier malin','Produit express'],'Connaître ses produits pour repérer la cible.'),
+ M('add','➕','Compléments',[2,2,2,0],['Complément express','Plus et moins','Somme rapide'],'Voir tout de suite ce qu\'il manque pour atteindre un nombre.')
+];
+const OLYMP=[
+ {id:'denombre',emo:'🎲',fam:'Dénombrement',p:[0,0,3,3],titres:['Tous les compter','Sans en oublier','Combien y en a-t-il ?'],txt:'Compter avec méthode : un thème présent presque chaque année.'},
+ {id:'geo',emo:'📐',fam:'Géométrie plane',p:[0,0,3,3],titres:['Aires et découpages','La figure cachée','Mesurer sans mesurer'],txt:'Aires, périmètres et découpages astucieux.'},
+ {id:'cubes',emo:'🧊',fam:'Géométrie dans l\'espace',p:[0,0,2,3],titres:['Le cube peint','Les petits cubes','Voir en 3D'],txt:'Raisonner sur des solides.'},
+ {id:'calcul',emo:'🧮',fam:'Calcul astucieux',p:[0,0,2,2],titres:['Factoriser pour gagner','Le calcul malin','Sans calculatrice'],txt:'Factorisations et identités remarquables.'},
+ {id:'suite',emo:'🔢',fam:'Suites et régularités',p:[0,0,2,2],titres:['La règle cachée','Et après ?','Le motif'],txt:'Observer, conjecturer, puis expliquer.'},
+ {id:'logique',emo:'🧩',fam:'Logique',p:[0,0,2,2],titres:['Les indices','Une seule solution','Déduction'],txt:'Éliminer les cas impossibles.'},
+ {id:'fraction',emo:'🍕',fam:'Proportions et pourcentages',p:[0,0,2,2],titres:['Les pourcentages enchaînés','La bonne proportion','Parts et remises'],txt:'Des pourcentages qui s\'enchaînent.'},
+ {id:'sac',emo:'🎒',fam:'Optimisation',p:[0,0,2,2],titres:['Le meilleur choix','Le maximum','Sous contrainte'],txt:'Trouver le meilleur résultat possible et le justifier.'},
+ {id:'graphe',emo:'🗺️',fam:'Graphes',p:[0,0,1,2],titres:['Le plus court chemin','Le réseau','D\'un sommet à l\'autre'],txt:'Chemins et réseaux.'}
+];
+const MSF=[
+ {id:'logique',emo:'🧩',fam:'Logique',p:[3,3,3,3],titres:['Les indices','Qui est où ?','L\'enquête de la classe'],txt:'Une énigme à résoudre à plusieurs.'},
+ {id:'geo',emo:'📐',fam:'Aires et périmètres',p:[3,3,3,3],titres:['La planche découpée','Figures à mesurer','Le tour de l\'enclos'],txt:'Découper, recoller, mesurer.'},
+ {id:'denombre',emo:'🎲',fam:'Dénombrement',p:[2,2,3,3],titres:['Combien de façons ?','Tous les compter','Sans en oublier'],txt:'Se répartir le travail pour tout compter.'},
+ {id:'balance',emo:'⚖️',fam:'Balances',p:[3,2,2,2],titres:['La balance','Les fruits mystères','Le poids caché'],txt:'Trouver la valeur de chaque objet.'},
+ {id:'cubes',emo:'🧊',fam:'Cubes et solides',p:[2,2,2,3],titres:['L\'escalier de cubes','Le cube peint','Les petits cubes'],txt:'Voir dans l\'espace.'},
+ {id:'fraction',emo:'🍕',fam:'Fractions et pourcentages',p:[1,2,2,3],titres:['La part de chacun','Les soldes','Une part de part'],txt:'Parts et pourcentages.'},
+ {id:'magique',emo:'🔳',fam:'Grilles de nombres',p:[2,2,2,2],titres:['Le carré magique','La case manquante','La grille'],txt:'Compléter une grille en respectant une règle.'},
+ {id:'graphe',emo:'🗺️',fam:'Chemins',p:[1,2,2,2],titres:['Le bon trajet','Le plus court chemin','D\'un point à l\'autre'],txt:'Le trajet le plus rapide.'},
+ {id:'age',emo:'🎂',fam:'Mises en équation',p:[2,2,2,2],titres:['Quel âge ?','Le double','L\'écart'],txt:'Traduire un texte en calcul.'}
+];
+const Q=(b,cat,emo,fam,p,titres,txt)=>({id:'banque',cle:cat,opt:{b,cat},emo,fam,p,titres,txt});
+const BIG=[
+ Q('anglais','voc','📖','Vocabulary',[3,3,3,0],['Find the word','Word power','What does it mean?'],'Mots du quotidien, contraires et faux amis.'),
+ Q('anglais','gram','✏️','Grammar',[3,3,3,0],['Fill in the gap','The right form','Grammar time'],'Choisir la bonne forme pour compléter la phrase.'),
+ Q('anglais','civ','🌍','Civilisation',[3,3,3,0],['Around the world','Do you know?','English-speaking countries'],'Capitales, fêtes et culture des pays anglophones.'),
+ Q('anglais','expr','💬','Situations et expressions',[3,3,3,0],['What do you say?','Everyday English','Idioms'],'La bonne réplique et les expressions imagées.')
+];
+const PLUMIER=[
+ Q('francais','ortho','✒️','Orthographe',[0,0,3,0],['Le bon accord','Sans faute','Le piège'],'Accords du participe, homophones, mots pièges.'),
+ Q('francais','conj','⏳','Conjugaison',[0,0,3,0],['Le bon temps','Passé simple et subjonctif','La bonne terminaison'],'Passé simple, subjonctif, conditionnel, impératif.'),
+ Q('francais','gram','🔎','Grammaire',[0,0,3,0],['Nature et fonction','Analyse la phrase','Qui fait quoi ?'],'Natures, fonctions et voix passive.'),
+ Q('francais','voc','📚','Vocabulaire',[0,0,3,0],['Le mot juste','Synonymes et contraires','Figures de style'],'Synonymes, préfixes, expressions et figures de style.')
+];
+const P=(concept,emo,fam,p,titres,txt)=>({id:'programme',cle:concept,opt:{concept},emo,fam,p,titres,txt});
+const C=(concept,emo,fam,p,titres,txt)=>({id:'crypto',cle:concept,opt:{concept},emo,fam,p,titres,txt});
+const HACK=[
+ {id:'code',cle:'cesar',emo:'🏛️',fam:'Chiffre de César',p:[0,0,0,3],titres:['Le décalage','ROT quelque chose','Message décalé'],txt:'Le premier réflexe face à un texte illisible.'},
+ C('frequence','📈','Analyse de fréquences',[0,0,0,3],['Compter les lettres','Sur la piste du E','La lettre trahie'],'Casser un chiffre sans connaître la clé.'),
+ C('vigenere','🗝️','Chiffre à clé',[0,0,0,3],['La clé secrète','Vigenère','Un décalage par lettre'],'Un décalage différent à chaque lettre.'),
+ C('transposition','🔀','Transposition',[0,0,0,2],['Les lettres déplacées','Le mot mélangé','Remettre dans l\'ordre'],'Les lettres sont là, mais pas à leur place.'),
+ C('nombres','🔢','Encodages',[0,0,0,2],['Des nombres à la place des lettres','Le bon encodage','Décoder les nombres'],'Reconnaître comment un texte a été encodé.'),
+ {id:'binaire',emo:'💡',fam:'Binaire',p:[0,0,0,3],titres:['Des 0 et des 1','Le message en bits','Compter en binaire'],txt:'Lire et écrire des nombres en binaire.'},
+ {id:'programme',emo:'📜',fam:'Lire du code',p:[0,0,0,2],titres:['Que fait ce script ?','Le programme mystère','Pas à pas'],txt:'Comprendre un programme qu\'on n\'a pas écrit.'},
+ {id:'logique',emo:'🧩',fam:'Enquête',p:[0,0,0,2],titres:['Recouper les indices','L\'enquête','Qui est le coupable ?'],txt:'Croiser les informations pour conclure.'}
+];
+const PROLOGIN=[
+ P('liste','📋','Parcours de listes',[0,0,0,3],['Parcourir la liste','Compter et sommer','Filtrer'],'Le cœur de presque tous les sujets.'),
+ P('imbriquee','🌀','Boucles imbriquées',[0,0,0,3],['Une boucle dans une boucle','Lignes et colonnes','Double boucle'],'Parcourir une grille ou toutes les paires.'),
+ P('tantque','⏳','Boucle « tant que »',[0,0,0,2],['Jusqu\'à ce que…','Combien de tours ?','La boucle qui s\'arrête'],'Simuler jusqu\'à une condition d\'arrêt.'),
+ P('fonction','🧰','Fonctions',[0,0,0,2],['La fonction appelée deux fois','Boîte à outils','Composer'],'Découper le problème en fonctions.'),
+ P('condition','🔀','Conditions',[0,0,0,2],['Pair ou impair ?','Le bon branchement','Si, sinon'],'Suivre les branchements sans se tromper.'),
+ {id:'graphe',emo:'🗺️',fam:'Plus court chemin',p:[0,0,0,3],titres:['Le plus court chemin','Le réseau','De A à F'],txt:'Un grand classique d\'algorithmique.'},
+ {id:'sac',emo:'🎒',fam:'Optimisation',p:[0,0,0,3],titres:['Le sac à dos','Le meilleur butin','Sous contrainte'],txt:'Choisir la meilleure combinaison.'},
+ {id:'tri',emo:'📊',fam:'Tris',p:[0,0,0,2],titres:['Compter les échanges','Trier au plus vite','Les inversions'],txt:'Combien d\'opérations pour trier ?'},
+ {id:'pile',emo:'🪵',fam:'Piles et files',p:[0,0,0,2],titres:['Pile ou file ?','Dernier entré, premier sorti','Dans quel ordre ?'],txt:'Les structures de données de base.'}
+];
+Object.assign(CONCOURS,{
+ can:{nom:'Course aux nombres',emo:'🏃',min:1,nb:10,duree:9,cat:CAN,info:(a,n)=>'<b>Course aux nombres '+a+' — niveau '+NIV[n]+'</b> — concours de calcul mental : 30 questions en 9 minutes, sans calculatrice ni brouillon. Deux sessions par an, en mars et en mai (dates fixées par chaque académie).<br>'+['','Tables, doubles, moitiés, compléments à 100.','Multiplications malignes, fractions simples, décimaux.','Pourcentages, relatifs, carrés, puissances et petites équations.','Racines, puissances, équations et pourcentages d\'évolution.'][n]+' L\'examen blanc dure 9 minutes, comme le vrai.'},
+ mathador:{nom:'Mathador',emo:'🎯',min:1,max:3,nb:6,duree:15,cat:MATHADOR,info:(a,n)=>'<b>Concours Mathador '+a+' — niveau '+NIV[n]+'</b> — concours de calcul mental par classe, du CE2 à la 3e, organisé par Réseau Canopé : des tirages « compte est bon » à résoudre chaque semaine, de janvier à mai (déroulement des éditions précédentes, à vérifier sur mathador.fr).<br>Ici tu écris ton calcul en entier et l\'oracle le vérifie : toutes les bonnes solutions sont acceptées.'},
+ olymp:{nom:'Olympiades de maths',emo:'🏅',min:3,nb:8,duree:120,cat:OLYMP,info:(a,n)=>n===3?'<b>Olympiades de mathématiques de 4e '+a+'</b> (concours René Merkhoffer) — dans les académies participantes : une épreuve de 2 heures en mars (le 24 mars pour l\'édition 2026 ; date '+a+' à vérifier auprès de ton académie).<br>Des exercices longs où il faut chercher et expliquer : l\'oracle prédit les thèmes et t\'entraîne sur les idées de base.':'<b>Olympiades nationales de mathématiques '+a+'</b> — classe de 1re : épreuve '+(a===2027?'le 10 mars 2027':'en mars '+a)+', 4 heures, 4 exercices, seul ou en équipe.<br>Des exercices longs où il faut chercher et rédiger : l\'oracle prédit les thèmes et t\'entraîne sur les idées de base.'},
+ msf:{nom:'Maths sans frontières',emo:'🌐',min:1,nb:9,duree:60,cat:MSF,info:(a,n)=>'<b>Mathématiques sans frontières '+a+' — niveau '+NIV[n]+'</b> — concours par classe entière : '+(n<=2?'la version Junior concerne les CM2 et les 6e':'la version classique concerne les 3e et les 2nde')+' (dates et niveaux à vérifier avec ton professeur).<br>Toute la classe rend une seule copie : il faut se répartir les exercices. Dans le vrai concours, un énoncé est rédigé en langue étrangère.'},
+ big:{nom:'Big Challenge',emo:'🇬🇧',min:1,max:3,nb:8,duree:45,cat:BIG,info:(a,n)=>'<b>The Big Challenge '+a+' — niveau '+NIV[n]+'</b> — concours d\'anglais du CM1 à la 3e : un QCM de 45 minutes (grammaire, vocabulaire, civilisation), '+(a===2027?'entre mi-mars et le 1er avril 2027 selon le format choisi par le professeur':'en mars-avril '+a+' (dates à confirmer)')+'.<br>'+(n<=2?'Questions de niveau débutant : vie quotidienne, présent, grandes villes.':'Niveau 4e-3e : prétérit, comparatifs, faux amis et expressions imagées.')},
+ plumier:{nom:'Plumier d\'or',emo:'✒️',min:3,max:3,nb:8,duree:90,cat:PLUMIER,info:(a,n)=>'<b>Le Plumier d\'or '+a+' — classes de 4e</b> — concours de langue française organisé par l\'association Défense de la langue française : une épreuve d\'1 h 30 pendant un cours de français (date '+a+' à vérifier sur langue-francaise.org).<br>Questions de langue (orthographe, conjugaison, grammaire, vocabulaire) ; le vrai concours comporte aussi une rédaction, que l\'oracle ne peut pas corriger.'},
+ hack:{nom:'Passe ton hack d\'abord',emo:'🛡️',min:4,nb:8,duree:60,cat:HACK,info:(a,n)=>'<b>Passe ton hack d\'abord '+a+'</b> — challenge de cybersécurité pour les lycéens, par équipes et entièrement en ligne'+(a===2027?', du 18 janvier à début février 2027':' (en janvier-février, dates à confirmer)')+'.<br>Des défis à résoudre pour trouver un mot secret : codes à casser, encodages, lecture de programmes.'},
+ prologin:{nom:'Prologin',emo:'🧑‍💻',min:4,nb:9,duree:60,cat:PROLOGIN,info:(a,n)=>'<b>Prologin '+a+'</b> — concours national d\'informatique pour les jeunes (conditions d\'âge et dates à vérifier sur prologin.org) : une qualification en ligne, puis des épreuves régionales et une finale.<br>De l\'algorithmique pure : l\'oracle prédit les notions et t\'entraîne à lire des programmes.'}
+});
+const MATIERES=[['Informatique',['castor','algorea','prologin']],['Maths',['kangourou','can','mathador','ffjm','msf','olymp']],['Codes secrets',['alkindi','hack']],['Langues',['big','plumier']]];
+const ANNUAIRE=[
+ ['Concours général des collèges',[3],'concours national pour les élèves de 3e.'],
+ ['Concours général des lycées',[4],'compositions par discipline pour les 1re et les Tle.'],
+ ['Concours national de la Résistance et de la Déportation',[3,4],'devoir ou projet collectif sur un thème différent chaque année (3e et lycée).'],
+ ['C.Génial',[2,3,4],'projets scientifiques présentés en équipe.'],
+ ['Olympiades de physique, de chimie, de géosciences, de sciences de l\'ingénieur',[4],'épreuves ou projets expérimentaux au lycée.'],
+ ['Trophées NSI',[4],'projet informatique des élèves de la spécialité NSI.'],
+ ['La Nuit du Code',[2,3,4],'créer un jeu en quelques heures, en Scratch ou en Python.'],
+ ['Concours de robotique (RoboCup Junior, FIRST LEGO League…)',[2,3,4],'construire et programmer un robot en équipe.'],
+ ['Olympiades internationales d\'informatique',[3,4],'sélection française par France-IOI, pour les meilleurs en algorithmique.'],
+ ['TFJM², tournoi des jeunes mathématiciennes et mathématiciens',[4],'problèmes de recherche à défendre à l\'oral, par équipes.'],
+ ['Rallyes mathématiques régionaux',[1,2,3,4],'par classe entière ; il en existe un différent dans beaucoup d\'académies.'],
+ ['Drôles de maths',[1,2,3],'autre concours de maths sous forme de QCM.'],
+ ['Les Petits champions de la lecture',[1],'lecture à voix haute.'],
+ ['Dis-moi dix mots',[1,2,3,4],'création littéraire ou artistique autour de dix mots imposés.'],
+ ['Concours de la BD scolaire',[1,2,3,4],'réaliser une bande dessinée.']
+];
 const anneeDefaut=c=>auj.getFullYear()+(c==='castor'?(auj.getMonth()===11&&auj.getDate()>20?1:0):(auj.getMonth()>6?1:0));
 
 function predire(concours,annee,niv){
@@ -499,9 +731,10 @@ function afficher(){
   $('contenu').hidden=!etat.niveau;
   $('etape').textContent=etat.niveau?'Ton niveau (clique pour en changer)':'1. Choisis ton niveau : le concours change selon ton niveau';
   if(!etat.niveau)return;
-  const dispo=Object.keys(CONCOURS).filter(c=>CONCOURS[c].min<=etat.niveau);
+  const ouvert=c=>CONCOURS[c].min<=etat.niveau&&(CONCOURS[c].max||4)>=etat.niveau, dispo=Object.keys(CONCOURS).filter(ouvert);
   if(!dispo.includes(etat.concours)){etat.concours='castor';etat.annee=anneeDefaut('castor')}
-  $('onglets').innerHTML=dispo.map(c=>'<button data-c="'+c+'"'+(c===etat.concours?' class="actif"':'')+'>'+CONCOURS[c].emo+' '+CONCOURS[c].nom+'</button>').join('');
+  $('onglets').innerHTML=MATIERES.map(m=>{const L=m[1].filter(ouvert);return L.length?'<div class="rang"><small>'+m[0]+'</small>'+L.map(c=>'<button data-c="'+c+'"'+(c===etat.concours?' class="actif"':'')+'>'+CONCOURS[c].emo+' '+CONCOURS[c].nom+'</button>').join('')+'</div>':''}).join('');
+  $('annuaire').innerHTML='<h2>📚 Les autres concours pour ton niveau</h2><p>Pour ceux-ci, l\'oracle ne peut rien prédire : ce sont des projets, des rédactions, des oraux ou des concours qui changent selon l\'académie. Demande à tes professeurs lesquels existent dans ton établissement.</p><ul>'+ANNUAIRE.filter(x=>x[1].includes(etat.niveau)).map(x=>'<li><b>'+x[0]+'</b> : '+x[2]+'</li>').join('')+'</ul>';
   $('examen').textContent='⏱️ Examen blanc ('+CONCOURS[etat.concours].duree+' min)';
   $('an').textContent=etat.annee;$('info').innerHTML=infos();
   liste=predire(etat.concours,etat.annee,etat.niveau);
@@ -531,7 +764,7 @@ function valider(){
   let v;
   if(ex.type==='clic'){const c=$('exEnonce').querySelector('.choisi');if(!c)return;v=c.dataset.rep}
   else{v=$('saisie').value.trim().toUpperCase().replace(/\s+/g,'');if(!v)return;if(ex.binaire)v=v.replace(/^0+/,'')}
-  const juste=ex.type==='num'?Number(v.replace(',','.'))===Number(ex.rep):v.toUpperCase()===ex.rep.toUpperCase();
+  const juste=ex.type==='expr'?verifExpr(v,ex):ex.type==='num'?Number(v.replace(',','.'))===Number(ex.rep):v.toUpperCase()===ex.rep.toUpperCase();
   ex.fini=true;
   const b=$('exEnonce').querySelector('[data-rep="'+ex.rep+'"]');if(b)b.classList.add('bon');
   $('exVerdict').className='verdict '+(juste?'ok':'ko');

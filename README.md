@@ -1,11 +1,12 @@
 # L'Oracle du Castor
 
-Site d'entraînement non officiel : chaque année, l'oracle prédit les types d'épreuves de cinq concours selon ton niveau (CM1-CM2, 6e-5e, 4e-3e, lycée), avec des exercices inventés et un examen blanc chronométré.
+Site d'entraînement non officiel : chaque année, l'oracle prédit les types d'épreuves des grands concours scolaires français selon ton niveau (CM1-CM2, 6e-5e, 4e-3e, lycée), avec des exercices inventés et un examen blanc chronométré.
 
-- Concours Castor (informatique)
-- Algoréa (programmation)
-- Kangourou des maths (QCM)
-- Championnat des jeux mathématiques et logiques
-- Concours Al-Kindi (codes secrets, à partir de la 4e)
+**Informatique** : Concours Castor, Algoréa, Prologin
+**Maths** : Kangourou, Course aux nombres, Mathador, Championnat des jeux mathématiques et logiques, Mathématiques sans frontières, Olympiades de mathématiques
+**Codes secrets** : Concours Al-Kindi, Passe ton hack d'abord
+**Langues** : The Big Challenge (anglais), Le Plumier d'or (français)
+
+Le site liste aussi les concours qu'on ne peut pas prédire (projets, rédactions, oraux).
 
 En ligne : https://natxmans.github.io/oracle-castor/
