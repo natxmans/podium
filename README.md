@@ -16,3 +16,5 @@ En ligne : https://natxmans.github.io/podium/
 Une page à part où l'on choisit son épreuve dans une liste, avec le système de chaque concours : versions à étoiles et validation immédiate pour Castor, Algoréa et Alkindi ; barème avec points retirés pour le Kangourou et le Big Challenge ; 30 questions en 9 minutes pour la Course aux nombres ; correction complète à la fin.
 
 Algoréa : on choisit son langage (blocs ou Python) et on programme un robot sur une grille, avec un nombre de blocs limité. Les règles de chaque examen ont été relues sur les sites officiels quand ils étaient lisibles (Castor, Alkindi, Kangourou, Big Challenge, Mathador, FFJM, Mathématiques sans frontières, Plumier d'or, Prologin).
+
+Les examens du Castor, d'Algoréa et d'Alkindi suivent ce qui se voit sur leurs entraînements officiels : grille de questions, 4 versions (1 à 4 étoiles), 10 points par étoile, bouton « Passer à la suite ».

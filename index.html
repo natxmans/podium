@@ -239,6 +239,13 @@ body.clair .epreuves .fait{background:rgba(30,158,99,.12)}
 #py{width:100%;min-height:150px;border-radius:10px;border:2px solid var(--bord);background:#16213f;color:#e6eeff;font-family:"Cascadia Code",Consolas,monospace;font-size:1rem;padding:12px;line-height:1.5;tab-size:4}
 .aide{font-size:.85rem;color:var(--doux);margin:8px 0 0}
 .aide code{background:rgba(127,140,170,.2);border-radius:5px;padding:1px 5px}
+.atelier{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.atelier .terrain{flex:0 1 auto}
+.atelier .editeur{flex:1 1 270px;margin-top:12px}
+.mission{border:1px solid var(--bord);border-radius:var(--x-rayon,12px);overflow:hidden;margin-top:12px}
+.mTitre{background:var(--mat);color:var(--x-btnT,#fff);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.82rem;padding:8px 14px;text-align:center}
+.mCorps{padding:12px 14px}
+.titreExam .pts{color:var(--or)}
 footer{text-align:center;color:var(--doux);font-size:.85rem;padding:0 18px 40px;max-width:900px;margin:0 auto}
 footer a{color:#d7ddf5;text-decoration:none;border-bottom:1px solid var(--bord)}
 footer a:hover{color:var(--accent);border-color:var(--accent)}
@@ -546,7 +553,7 @@ GEN.robot=function(r,niv,opt){
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=i+','+j,f=k===but.join(',')?'🏁':'';g+='<div data-c="'+k+'" data-fond="'+f+'"'+(murs.has(k)?' class="mur"':'')+'>'+(k===dep.join(',')?'🤖':f)+'</div>'}
   g+='</div>';
   return{type:'prog',rep:'',w,h,dep,but,murs,max,sol,prog:[],cur:'',py:'',
-    q:'Écris un programme pour que le robot 🤖 arrive sur le drapeau 🏁, sans toucher les murs gris ni sortir de la grille. Tu as droit à <b>'+max+' blocs</b> au maximum'+(mode==='suite'?'.':' : il faut utiliser « répéter ».')+g+'<div class="editeur"></div>',
+    q:'Écris un programme pour que le robot 🤖 arrive sur le drapeau 🏁, sans toucher les murs gris ni sortir de la grille. Tu as droit à <b>'+max+' blocs</b> au maximum'+(mode==='suite'?'.':' : il faut utiliser « répéter ».')+'<div class="atelier">'+g+'<div class="editeur"></div></div>',
     expl:'Une solution possible : '+enTexte(sol)+'.'};
 };
 function rendreBlocs(L,chem){
@@ -559,7 +566,7 @@ function monterEditeur(){
   const lang=memo.lang||'blocs',n=compter(ex.prog);
   z.innerHTML='<div class="langs"><span>Choisis ton langage :</span><button data-lang="blocs"'+(lang==='blocs'?' class="actif"':'')+'>🧩 Blocs <small>(conseillé)</small></button><button data-lang="python"'+(lang==='python'?' class="actif"':'')+'>🐍 Python</button></div>'
     +(lang==='blocs'
-      ?'<div class="palette">'+['D','G','H','B'].map(k=>'<button data-add="'+k+'">avancer vers '+DIR[k][4]+' '+DIR[k][3]+'</button>').join('')+'<button data-add="R" class="r">répéter … fois</button></div><div class="programme"><div class="titreP">Programme du robot</div>'+rendreBlocs(ex.prog,'')+(n?'':'<p class="vide">Clique sur un bloc au-dessus pour l\'ajouter ici.</p>')+(ex.cur?'<button class="ici" data-cur="">＋ ajouter à la suite du programme</button>':'')+'</div><div class="reste'+(n>ex.max?' trop':'')+'">Blocs utilisés : '+n+' / '+ex.max+'</div>'
+      ?'<div class="palette">'+['D','G','H','B'].map(k=>'<button data-add="'+k+'">avancer vers '+DIR[k][4]+' '+DIR[k][3]+'</button>').join('')+'<button data-add="R" class="r">répéter … fois</button></div><div class="programme"><div class="titreP">Programme du robot</div>'+rendreBlocs(ex.prog,'')+(n?'':'<p class="vide">Clique sur un bloc au-dessus pour l\'ajouter ici.</p>')+(ex.cur?'<button class="ici" data-cur="">＋ ajouter à la suite du programme</button>':'')+'</div><div class="reste'+(n>ex.max?' trop':'')+'">'+(n>ex.max?(n-ex.max)+' bloc'+(n-ex.max>1?'s':'')+' en trop : '+ex.max+' autorisés.':(ex.max-n)+' bloc'+(ex.max-n>1?'s':'')+' restant'+(ex.max-n>1?'s':'')+' sur '+ex.max+' autorisés.')+'</div>'
       :'<textarea id="py" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Programme Python">'+echapper(ex.py)+'</textarea><p class="aide">Instructions : <code>droite()</code> <code>gauche()</code> <code>haut()</code> <code>bas()</code>. Pour répéter : <code>for loop in range(3):</code> puis les lignes à répéter, décalées de 4 espaces. Maximum : '+ex.max+' instructions.</p>');
 }
 function editer(el){
@@ -1109,7 +1116,7 @@ function ouvrir(i){
   $('exTitre').textContent=d.emo+' '+d.titre;$('exSous').textContent=d.fam;
   $('exEnonce').innerHTML=ex.q;monterEditeur();
   $('exVerdict').className='verdict';$('exVerdict').innerHTML='';
-  $('exRep').innerHTML=champ(ex)+'<button class="btn" id="valider">Valider</button>';
+  $('exRep').innerHTML=champ(ex)+'<button class="btn" id="valider">'+(ex.type==='prog'?'▶ Lancer le programme':'Valider')+'</button>';
   $('voile').classList.add('ouvert');
   if($('saisie'))$('saisie').focus();
 }
@@ -1130,9 +1137,10 @@ function fermer(){if(document.body.classList.contains('examen'))return;$('voile'
 
 /* ---------- examen : chaque concours a son propre système ---------- */
 const REGLES={
- castor:{mode:'etoiles',versions:4,n:10,duree:45,vrai:'D\'après le site du Castor : 45 minutes, environ 10 questions interactives, chacune en 4 versions de difficulté croissante, seul ou à deux. Le site ne détaille pas le calcul du score : ici il est compté en étoiles.'},
- algorea:{mode:'etoiles',vrai:'Comme sur le vrai site d\'Algoréa, tu choisis ton langage (blocs, conseillé, ou Python) et tu programmes un robot. Les dernières épreuves, elles, se font en suivant des instructions écrites en français.'},
- alkindi:{mode:'etoiles',n:8,duree:45,vrai:'D\'après le site d\'Alkindi : au premier tour, 45 minutes sans interruption pour 8 défis, chacun en 3 versions de difficulté croissante, seul ou à deux.'},
+ castor:{mode:'etoiles',versions:4,n:10,duree:45,vrai:'Vu en jouant à l\'entraînement officiel du Castor : 45 minutes, 10 questions rangées dans une grille, chacune en 4 versions (de 1 à 4 étoiles), 10 points par étoile. On valide, on sait tout de suite si c\'est réussi, puis « Passer à la suite » propose la version suivante.'},
+ algorea:{mode:'etoiles',versions:4,vrai:'Vu en jouant à l\'entraînement officiel d\'Algoréa : on choisit son langage (blocs, conseillé, ou Python), puis on programme un robot avec un nombre de blocs limité. Il n\'y a pas de bouton « Valider » : on lance le programme et on regarde le robot. Chaque question a 4 versions, 10 points par étoile. Les dernières épreuves de Podium, elles, se font en suivant des instructions écrites en français.'},
+ alkindi:{mode:'etoiles',versions:4,n:8,duree:45,vrai:'Vu en jouant à l\'entraînement officiel d\'Alkindi (1er tour) : 45 minutes, 8 questions rangées dans une grille, chacune en 4 versions (de 1 à 4 étoiles), 10 points par étoile, seul ou à deux.'},
+ calcultice:{vrai:'Vu en rejouant un rallye officiel de calcul@TICE : un rallye est une liste de 5 exercices-jeux (bulles, branchements, course…), chacun noté sur 5 étoiles, à faire à deux. Ici, ce sont des calculs à la suite : 1 point par bonne réponse.'},
  kangourou:{n:24,duree:50,pts:[3,4,5],malus:.25,base:24,vrai:'D\'après le règlement du Kangourou : 24 questions à 5 choix en 50 minutes, sans calculatrice (brouillon autorisé). Tu pars avec 24 points, donc le score va de 0 à 120.'},
  can:{n:30,duree:9,vrai:'Comme à la Course aux nombres : 30 questions en 9 minutes, sans brouillon ni calculatrice.'},
  big:{n:45,duree:45,pts:[5,6,7],malus:.25,base:80,vrai:'D\'après le règlement du Big Challenge (format Classic) : 45 questions à 4 choix en 45 minutes ; 15 faciles à 5 points, 15 moyennes à 6, 15 difficiles à 7 ; une erreur retire le quart des points ; on part avec 80 points, pour un maximum de 350.'},
@@ -1178,7 +1186,8 @@ function decorer(c){
 
 const nb=x=>String(Math.round(x*100)/100).replace('.',',');
 const etoilesDe=it=>{const k=it.ok.lastIndexOf(true);return k<0?0:k+5-it.ok.length};
-const enTete=t=>{$('titreExam').innerHTML=t+'<small>'+CONCOURS[etat.concours].nom+' '+etat.annee+' · '+NIV[etat.niveau]+'</small>'};
+const pointsDe=E=>10*E.items.reduce((s,it)=>s+etoilesDe(it),0);
+const enTete=t=>{$('titreExam').innerHTML=t+'<small>'+CONCOURS[etat.concours].nom+' '+etat.annee+' · '+NIV[etat.niveau]+(exam&&exam.regle.mode==='etoiles'&&exam.phase!=='regles'?' · <b class="pts">'+pointsDe(exam)+' point'+(pointsDe(exam)>1?'s':'')+'</b>':'')+'</small>'};
 function majAvance(){
   const E=exam,et=E.regle.mode==='etoiles',n=E.items.length;
   $('avance').style.width=(100*(et?E.items.reduce((s,it)=>s+etoilesDe(it),0)/(4*n):E.items.filter(it=>it.donne!==null).length/n))+'%';
@@ -1202,7 +1211,7 @@ function montrerRegles(){
   enTete('Avant de commencer');$('chrono').textContent='⏱️ '+E.duree+':00';$('chrono').classList.remove('presse');$('avance').style.width='0%';
   $('exTitre').textContent='📋 Les règles de cette épreuve';$('exSous').textContent='Le chrono démarre quand tu cliques sur « Commencer ».';
   const L=['<b>'+n+' épreuves</b> en <b>'+E.duree+' minutes</b>.','Tu choisis ton épreuve dans la liste, dans l\'ordre que tu veux, et tu peux y revenir autant de fois que tu veux.'];
-  if(et)L.push(R.versions===4?'Chaque épreuve existe en <b>4 versions</b> de plus en plus difficiles : ★, ★★, ★★★ et ★★★★. Tu commences par celle que tu veux.':'Chaque épreuve existe en <b>3 versions</b> de plus en plus difficiles : ★★, ★★★ et ★★★★. Tu commences par celle que tu veux.','Quand tu valides, tu sais <b>tout de suite</b> si c\'est juste. Si c\'est faux, tu peux réessayer sans rien perdre.','Ton score : pour chaque épreuve, les étoiles de la version la plus difficile que tu as réussie ('+4*n+' étoiles au maximum).');
+  if(et)L.push(R.versions===4?'Chaque épreuve existe en <b>4 versions</b> de plus en plus difficiles : ★, ★★, ★★★ et ★★★★. Tu commences par celle que tu veux.':'Chaque épreuve existe en <b>3 versions</b> de plus en plus difficiles : ★★, ★★★ et ★★★★. Tu commences par celle que tu veux.','Quand tu valides, tu sais <b>tout de suite</b> si c\'est juste. Si c\'est faux, tu peux réessayer sans rien perdre.','Ton score : pour chaque épreuve, seule compte la version la plus difficile que tu as réussie. <b>Une étoile = 10 points</b>, donc 40 points au maximum par épreuve et '+40*n+' points en tout.');
   else{
     L.push('Tu peux changer ou effacer une réponse jusqu\'à la fin. <b>Aucune correction pendant l\'épreuve</b> : tout est corrigé à la fin.');
     if(R.pts){const G=[];E.items.forEach((it,i)=>{const g=G[G.length-1];if(g&&g.p===it.pts)g.b=i+1;else G.push({a:i+1,b:i+1,p:it.pts})});
@@ -1214,7 +1223,7 @@ function montrerRegles(){
   $('exEnonce').innerHTML='<ul class="regles">'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul><p class="nonoff">Décor inspiré de l\'univers du concours. Podium est un site d\'entraînement non officiel, sans lien avec les organisateurs.</p>';
   $('exRep').innerHTML='<button class="btn" id="commencer">▶ Commencer</button>';$('exVerdict').className='verdict';scrollTo(0,0);
 }
-function commencer(){exam.debut=Date.now();exam.fin=exam.debut+exam.duree*60000;clearInterval(minuteur);minuteur=setInterval(tic,1000);montrerListe();tic()}
+function commencer(){exam.debut=Date.now();exam.fin=exam.debut+exam.duree*60000;exam.phase='liste';clearInterval(minuteur);minuteur=setInterval(tic,1000);montrerListe();tic()}
 function tic(){
   if(!exam||!exam.fin||exam.phase==='bilan')return;const s=Math.max(0,Math.round((exam.fin-Date.now())/1000));
   $('chrono').textContent='⏱️ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('chrono').classList.toggle('presse',s<60);
@@ -1222,9 +1231,9 @@ function tic(){
 }
 function montrerListe(){
   const E=exam,et=E.regle.mode==='etoiles',n=E.items.length;E.phase='liste';ex=null;
-  enTete('Liste des épreuves');majAvance();
+  enTete(et?'Les questions':'Liste des épreuves');majAvance();
   $('exTitre').textContent='🗂️ Choisis ton épreuve';
-  $('exSous').textContent=et?'Score : '+E.items.reduce((s,it)=>s+etoilesDe(it),0)+' ★ sur '+4*n:'Réponses données : '+E.items.filter(it=>it.donne!==null).length+' / '+n;
+  $('exSous').textContent=et?'Score : '+pointsDe(E)+' points sur '+40*n+'. Réussir la version 4 étoiles d\'une épreuve suffit pour avoir ses 4 étoiles.':'Réponses données : '+E.items.filter(it=>it.donne!==null).length+' / '+n;
   $('exEnonce').innerHTML='<div class="epreuves">'+E.items.map((it,i)=>{const s=et?etoilesDe(it):0,fait=et?s===4:it.donne!==null;
     return '<button data-ep="'+i+'" class="'+(fait?'fait':s?'encours':'')+'"><span class="n">Épreuve '+(i+1)+(E.regle.pts?' · '+it.pts+' pts':'')+'</span><span class="e">'+it.d.emo+'</span><b>'+it.d.fam+'</b><small>'+(et?'★'.repeat(s)+'<i>'+'★'.repeat(4-s)+'</i>':fait?'✔ Répondu':'À faire')+'</small></button>'}).join('')+'</div>';
   $('exRep').innerHTML='<button class="btn" id="terminer">🏁 Terminer et voir mon résultat</button>';$('exVerdict').className='verdict';scrollTo(0,0);
@@ -1235,14 +1244,14 @@ function aller(i){
   ex=et?it.v[it.ver]:it.ex;ex.fini=false;
   enTete('Épreuve '+(i+1)+' / '+E.items.length);majAvance();
   $('exTitre').textContent=it.d.emo+' '+it.d.titre;$('exSous').textContent=it.d.fam+(E.regle.pts?' · '+it.pts+' points':'');
-  $('exEnonce').innerHTML=(et?'<div class="versions">'+it.v.map((_,k)=>'<button data-ver="'+k+'" class="'+(k===it.ver?'actif':'')+(it.ok[k]?' ok':'')+'">'+'★'.repeat(k+5-it.v.length)+(it.ok[k]?' ✔':'')+'</button>').join('')+'</div>':'')+ex.q;monterEditeur();
+  $('exEnonce').innerHTML=(et?'<div class="versions">'+it.v.map((_,k)=>'<button data-ver="'+k+'" class="'+(k===it.ver?'actif':'')+(it.ok[k]?' ok':'')+'">'+'★'.repeat(k+5-it.v.length)+(it.ok[k]?' ✔':'')+'</button>').join('')+'</div><div class="mission"><div class="mTitre">Ta mission</div><div class="mCorps">'+ex.q+'</div></div>':ex.q);monterEditeur();
   $('exVerdict').className='verdict';$('exVerdict').innerHTML='';
   const nav='<span class="navEp"><button class="btn sec" id="prec" aria-label="Épreuve précédente">◀</button><button class="btn sec" id="versListe">🗂️ Épreuves</button><button class="btn sec" id="suiv" aria-label="Épreuve suivante">▶</button></span>';
   if(et&&it.ok[it.ver]){
     ex.fini=true;const b=boutonRep(ex.rep);if(b)b.classList.add('bon');
-    $('exVerdict').className='verdict ok';$('exVerdict').innerHTML='<b>✅ Version '+'★'.repeat(it.ver+5-it.v.length)+' réussie !</b> '+(it.ver<it.v.length-1?'Tente une version plus difficile pour gagner plus d\'étoiles.':'Tu as le maximum sur cette épreuve.');
-    $('exRep').innerHTML=nav;
-  }else if(et)$('exRep').innerHTML=champ(ex)+'<button class="btn" id="valider">Valider</button>'+nav;
+    $('exVerdict').className='verdict ok';$('exVerdict').innerHTML='<b>✅ Bravo, tu as réussi la version '+'★'.repeat(it.ver+5-it.v.length)+' !</b> '+(it.ver<it.v.length-1?'Essaie maintenant la version '+(it.ver+6-it.v.length)+' étoiles.':'Tu as le maximum sur cette épreuve.');
+    $('exRep').innerHTML='<button class="btn" id="suite">Passer à la suite</button>'+nav;
+  }else if(et)$('exRep').innerHTML=champ(ex)+'<button class="btn" id="valider">'+(ex.type==='prog'?'▶ Lancer le programme':'Valider')+'</button>'+nav;
   else{
     $('exRep').innerHTML=champ(ex)+'<button class="btn sec" id="effacer">Effacer ma réponse</button>'+nav;
     if(it.donne!==null){if(ex.type==='clic'){const b=boutonRep(it.donne);if(b)b.classList.add('choisi')}else $('saisie').value=it.donne}
@@ -1254,7 +1263,7 @@ function validerVersion(){
   const it=exam.items[exam.cur];if(it.ok[it.ver])return;
   const v=lireReponse();if(v===null)return;
   if(juger(ex,v)){it.ok[it.ver]=true;fete();aller(exam.cur);animer()}
-  else{$('exVerdict').className='verdict ko';$('exVerdict').innerHTML=ex.type==='prog'?'<b>❌ '+ex.msg+'</b> Modifie ton programme et réessaie.':'<b>❌ Ce n\'est pas la bonne réponse.</b> Tu peux réessayer, ou tenter une autre version.';animer()}
+  else{$('exVerdict').className='verdict ko';$('exVerdict').innerHTML=ex.type==='prog'?'<b>❌ '+ex.msg+'</b> Modifie ton programme et relance-le.':'<b>❌ Ce n\'est pas la bonne réponse.</b> Tu peux réessayer, ou tenter une autre version.';animer()}
 }
 function terminer(){
   const E=exam,vides=E.regle.mode==='etoiles'?E.items.filter(it=>!etoilesDe(it)).length:E.items.filter(it=>it.donne===null).length;
@@ -1264,7 +1273,7 @@ function bilan(temps){
   clearInterval(minuteur);const E=exam,R=E.regle,et=R.mode==='etoiles',n=E.items.length,duree=Math.round((Date.now()-E.debut)/1000),tmp=document.createElement('div');E.phase='bilan';ex=null;
   const lib=(e,v,defaut)=>{if(e.type!=='clic')return echapper(v);tmp.innerHTML=e.q;const b=[...tmp.querySelectorAll('[data-rep]')].find(x=>x.dataset.rep===String(v)),t=b?b.textContent.trim():'';return t?echapper(t):defaut};
   let score=0,max=0,lignes;
-  if(et){max=4*n;lignes=E.items.map((it,i)=>{const s=etoilesDe(it),k=it.ok.indexOf(false);score+=s;
+  if(et){max=40*n;lignes=E.items.map((it,i)=>{const s=etoilesDe(it),k=it.ok.indexOf(false);score+=10*s;
     return '<li class="'+(s===4?'ok':s?'':'ko')+'"><details><summary>'+'★'.repeat(s)+'☆'.repeat(4-s)+' Épreuve '+(i+1)+' · '+it.d.emo+' '+it.d.fam+'</summary><p>Versions réussies : <b>'+(it.ok.map((o,j)=>o?'★'.repeat(j+5-it.v.length):'').filter(Boolean).join(', ')||'aucune')+'</b></p>'+(k<0?'':'<p>Solution de la version '+'★'.repeat(k+5-it.v.length)+' : '+it.v[k].expl+'</p>')+'</details></li>'})}
   else{score=R.base||0;max=score;lignes=E.items.map((it,i)=>{const vide=it.donne===null,juste=!vide&&juger(it.ex,it.donne),gain=vide?0:juste?it.pts:-it.pts*(R.malus||0);score+=gain;max+=it.pts;
     return '<li class="'+(vide?'':juste?'ok':'ko')+'"><details><summary>'+(vide?'➖':juste?'✅':'❌')+' Épreuve '+(i+1)+' · '+it.d.emo+' '+it.d.fam+(R.pts?' · '+(gain>0?'+':'')+nb(gain)+' pt':'')+'</summary><p>Ta réponse : <b>'+(vide?'aucune':lib(it.ex,it.donne,'la case choisie'))+'</b>'+(juste?'':' · Bonne réponse : <b>'+lib(it.ex,it.ex.rep,'voir l\'explication')+'</b>')+'</p><p>'+it.ex.expl+'</p></details></li>'})}
@@ -1272,7 +1281,7 @@ function bilan(temps){
   enTete('Résultat');$('avance').style.width='100%';
   $('chrono').textContent=temps?'⏱️ 0:00':'✔ '+Math.floor(duree/60)+' min '+String(duree%60).padStart(2,'0')+' s';$('chrono').classList.remove('presse');
   $('exTitre').textContent='🏁 Ton résultat';$('exSous').textContent=temps?'Temps écoulé : l\'épreuve s\'est arrêtée toute seule.':'Terminé avant la fin du temps.';
-  $('exEnonce').innerHTML='<div class="note">'+nb(score)+' / '+nb(max)+(et?' ★':'')+'</div><p>'+(p>=.8?'🏆 Excellent ! L\'oracle te voit très bien classé.':p>=.5?'👍 Bien joué. Retravaille les épreuves ratées ci-dessous.':'💪 Continue l\'entraînement, épreuve par épreuve : ça vient vite.')+'</p><ul class="recap">'+lignes.join('')+'</ul>';
+  $('exEnonce').innerHTML='<div class="note">'+nb(score)+' / '+nb(max)+(et?' points':'')+'</div><p>'+(p>=.8?'🏆 Excellent ! L\'oracle te voit très bien classé.':p>=.5?'👍 Bien joué. Retravaille les épreuves ratées ci-dessous.':'💪 Continue l\'entraînement, épreuve par épreuve : ça vient vite.')+'</p><ul class="recap">'+lignes.join('')+'</ul>';
   $('exRep').innerHTML='<button class="btn" id="refaire">🔁 Refaire un examen</button><button class="btn sec" id="quitterExam2">Retour aux prédictions</button>';$('exVerdict').className='verdict';
   if(p>=.5)fete();scrollTo(0,0);
 }
@@ -1313,6 +1322,7 @@ $('voile').onclick=e=>{
   else if(id==='prec')aller(E.cur>0?E.cur-1:-1);
   else if(id==='suiv')aller(E.cur+1);
   else if(id==='versListe')montrerListe();
+  else if(id==='suite'){const it=E.items[E.cur];if(it.ver<it.v.length-1){it.ver++;aller(E.cur)}else montrerListe()}
   else if(id==='effacer'){E.items[E.cur].donne=null;aller(E.cur)}
   else if(id==='quitterExam')quitterExamen(true);
   else if(id==='quitterExam2')quitterExamen(false);
